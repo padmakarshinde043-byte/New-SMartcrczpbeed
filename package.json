@@ -1,0 +1,16 @@
+{
+  "name": "smartcrczpbeed",
+  "version": "1.0.0",
+  "description": "SmartCRC | केंद्रप्रमुख व अधिकारी वर्गासाठी No-Code Project Generator",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js",
+    "lint": "node --check server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

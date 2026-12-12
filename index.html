@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartCRC | केंद्रप्रमुख व अधिकारी वर्गासाठी No-Code Project Generator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--navy:#0f172a;--slate-dark:#1e293b;--primary:#1e3a8a;--primary-hover:#172554;--teal:#0d9488;--gold-bar:#fbbf24;--green:#047857;--danger:#b91c1c;--bg:#f8fafc;--surface:#ffffff;--border:#e2e8f0;--border-strong:#cbd5e1;--text:#0f172a;--muted:#475569}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:'Mukta',sans-serif}
+    body{background:var(--bg);color:var(--text);line-height:1.55;display:flex;flex-direction:column;min-height:100vh;font-size:15px}
+    header{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 20px;position:sticky;top:0;z-index:50;box-shadow:0 1px 3px rgba(0,0,0,0.03)}
+    .nav-inner{max-width:1120px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand-logo-wrap{width:48px;height:48px;background:#fff;border:1px solid var(--border);border-radius:8px;padding:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .brand-text h1{font-size:1.42rem;font-weight:800;color:#1e3a8a;line-height:1.15;letter-spacing:-0.2px}
+    .brand-text h1 span{color:var(--teal)}
+    .brand-text p{font-size:0.86rem;color:var(--slate-dark);font-weight:600}
+    .nav-tools{display:flex;align-items:center;gap:8px}
+    .btn-sm{background:var(--surface);color:var(--slate-dark);border:1px solid var(--border-strong);padding:5px 12px;border-radius:6px;font-size:0.84rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+    .btn-sm:hover{background:#f1f5f9}
+    .env-tag{background:#f1f5f9;color:var(--slate-dark);border:1px solid var(--border);padding:5px 10px;border-radius:6px;font-size:0.8rem;font-weight:600}
+    .container{max-width:1120px;width:100%;margin:20px auto;padding:0 16px 48px;flex:1}
+    .project-panel{background:var(--navy);color:#fff;border-radius:10px;padding:18px 20px;margin-bottom:18px;border-bottom:3px solid var(--gold-bar)}
+    .project-panel label{font-size:0.9rem;font-weight:600;color:#cbd5e1;margin-bottom:6px;display:block;text-transform:uppercase;letter-spacing:0.4px}
+    .project-select{width:100%;padding:9px 12px;font-size:1rem;font-weight:600;border-radius:6px;border:1px solid #475569;background:#fff;color:var(--navy);cursor:pointer}
+    .proj-summary{margin-top:8px;font-size:0.88rem;color:#e2e8f0}
+    .tpl-row{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.12);display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+    .tpl-label{font-size:0.82rem;color:#94a3b8;font-weight:600;margin-right:4px}
+    .tpl-chip{background:rgba(255,255,255,0.1);color:#f8fafc;border:1px solid rgba(255,255,255,0.2);padding:3px 10px;border-radius:5px;font-size:0.82rem;font-weight:500;cursor:pointer}
+    .tpl-chip:hover{background:var(--gold-bar);color:var(--navy);border-color:var(--gold-bar);font-weight:600}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 20px;margin-bottom:16px}
+    .card-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:8px;margin-bottom:14px}
+    .card-header h2{font-size:1.06rem;font-weight:700;color:var(--navy)}
+    .step-tag{font-size:0.78rem;font-weight:700;color:var(--primary);background:#eff6ff;padding:2px 8px;border-radius:4px;border:1px solid #dbeafe}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    @media(max-width:768px){.grid-2{grid-template-columns:1fr}}
+    .fg{margin-bottom:12px}
+    label.field-lbl{display:block;font-weight:600;margin-bottom:4px;font-size:0.9rem;color:var(--slate-dark)}
+    .hint{font-size:0.8rem;color:var(--muted);display:block;margin-bottom:4px}
+    input[type="text"],input[type="password"],input[type="number"],textarea,select{width:100%;padding:8px 11px;border:1px solid var(--border-strong);border-radius:6px;font-size:0.92rem;background:#fff;color:var(--text)}
+    input:focus,textarea:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 2px rgba(30,58,138,0.12)}
+    .logo-bar{display:flex;align-items:center;gap:12px;background:#f8fafc;border:1px solid var(--border);padding:10px 12px;border-radius:8px;margin-bottom:14px;flex-wrap:wrap}
+    .logo-box{width:48px;height:48px;border-radius:6px;border:1px solid var(--border-strong);background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:0.72rem;font-weight:700;color:var(--muted);flex-shrink:0}
+    .logo-box img{width:100%;height:100%;object-fit:cover}
+    .swatch-row{display:flex;gap:8px;flex-wrap:wrap}
+    .swatch{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border:1px solid var(--border-strong);border-radius:6px;cursor:pointer;font-size:0.86rem;font-weight:600;background:#fff;color:var(--slate-dark)}
+    .swatch.selected{border-color:var(--navy);background:#f1f5f9;box-shadow:inset 0 0 0 1px var(--navy)}
+    .swatch-dot{width:12px;height:12px;border-radius:3px}
+    .mod-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
+    @media(max-width:720px){.mod-grid{grid-template-columns:1fr}}
+    .mod-item{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:#fff;cursor:pointer}
+    .mod-item:hover{background:#f8fafc;border-color:#94a3b8}
+    .mod-item input[type="checkbox"]{width:15px;height:15px;margin-top:3px;accent-color:var(--primary);cursor:pointer;flex-shrink:0}
+    .mod-item span strong{display:block;font-size:0.88rem;color:var(--navy)}
+    .mod-item span small{display:block;font-size:0.78rem;color:var(--muted);line-height:1.3}
+    .voice-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:8px;flex-wrap:wrap}
+    .btn-voice{background:#f1f5f9;color:var(--slate-dark);border:1px solid var(--border-strong);padding:3px 10px;border-radius:5px;font-size:0.8rem;font-weight:600;cursor:pointer}
+    .btn-voice.recording{background:#fee2e2;color:var(--danger);border-color:#fca5a5}
+    .col-list-wrap{background:#f8fafc;border:1px solid var(--border);padding:12px;border-radius:8px}
+    .col-list-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:0.88rem;font-weight:600;color:var(--slate-dark)}
+    .col-row{display:grid;grid-template-columns:2fr 1.4fr 2fr 32px;gap:8px;margin-bottom:6px;align-items:center}
+    @media(max-width:720px){.col-row{grid-template-columns:1fr;background:#fff;padding:8px;border:1px solid var(--border);border-radius:6px}}
+    .btn-remove{background:#fff;color:var(--muted);border:1px solid var(--border-strong);height:34px;border-radius:6px;cursor:pointer;font-weight:700;font-size:0.85rem}
+    .btn-remove:hover{color:var(--danger);border-color:#fca5a5;background:#fef2f2}
+    .preview-shell{border:1px solid var(--border-strong);border-radius:8px;overflow:hidden;background:#fff;margin-top:14px}
+    .preview-bar{background:#f1f5f9;border-bottom:1px solid var(--border);padding:5px 12px;font-size:0.78rem;font-weight:600;color:var(--muted);display:flex;justify-content:space-between}
+    .live-hdr{padding:14px 16px;color:#fff;border-bottom:3px solid var(--gold-bar)}
+    .live-hdr-row{display:flex;align-items:center;gap:12px}
+    .live-logo{width:46px;height:46px;border-radius:6px;border:1.5px solid rgba(255,255,255,0.4);background:#fff;object-fit:cover;display:none}
+    .live-body{padding:14px 16px;background:#f8fafc}
+    .live-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+    @media(max-width:600px){.live-grid{grid-template-columns:1fr}}
+    .live-item{background:#fff;border:1px solid var(--border);padding:7px 10px;border-radius:6px;font-size:0.84rem}
+    .live-item span{display:block;font-weight:600;color:var(--slate-dark);margin-bottom:2px}
+    .live-item small{color:#64748b;font-size:0.78rem}
+    .live-mini-footer{background:#0b192c;color:#cbd5e1;padding:6px 12px;font-size:0.74rem;text-align:center;border-top:2px solid #fbbf24}
+    .live-mini-footer b{color:#facc15}
+    .btn-primary-action{background:var(--primary);color:#fff;border:none;padding:11px 20px;font-size:0.98rem;font-weight:700;border-radius:7px;cursor:pointer;width:100%}
+    .btn-primary-action:hover{background:var(--primary-hover)}
+    .output-wrap{display:none;margin-top:20px}
+    .ver-bar{background:var(--navy);color:#fff;padding:10px 14px;border-radius:8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;font-size:0.88rem;flex-wrap:wrap;gap:8px}
+    .ver-tag{background:var(--gold-bar);color:var(--navy);padding:2px 9px;border-radius:4px;font-weight:700;font-size:0.8rem}
+    .note-strip{background:#fffbeb;border:1px solid #fde68a;color:#78350f;padding:9px 12px;border-radius:6px;font-size:0.86rem;margin-bottom:12px}
+    .spec-box{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:12px 16px;margin-bottom:14px}
+    .spec-box h3{font-size:0.95rem;color:#14532d;margin-bottom:6px}
+    .spec-box ul{padding-left:18px;font-size:0.86rem;color:#166534}
+    .spec-box li{margin-bottom:3px}
+    .code-card{background:var(--surface);border:1px solid var(--border-strong);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+    .code-where{font-size:0.85rem;color:var(--slate-dark);margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+    .code-snippet-box{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--navy);color:#93c5fd;padding:9px 12px;border-radius:6px}
+    .code-lines{font-family:Consolas,monospace;font-size:0.78rem;line-height:1.35;max-height:58px;overflow:hidden;flex:1;white-space:pre-wrap}
+    .btn-copy{background:var(--green);color:#fff;border:none;padding:7px 14px;border-radius:5px;font-size:0.85rem;font-weight:600;cursor:pointer;white-space:nowrap}
+    .btn-copy:hover{background:#065f46}
+    @media(max-width:600px){.code-snippet-box{flex-direction:column;align-items:stretch}.btn-copy{width:100%;text-align:center}}
+    .guide-card{background:var(--surface);border:1px solid var(--border-strong);border-radius:10px;padding:18px 20px;margin-top:16px}
+    .guide-card h3{font-size:1.05rem;color:var(--navy);margin-bottom:4px}
+    .guide-sub{font-size:0.85rem;color:var(--muted);padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:12px}
+    .sec-divider{font-size:0.88rem;font-weight:700;color:var(--primary);background:#f1f5f9;padding:5px 10px;border-radius:5px;margin:14px 0 8px 0;border-left:3px solid var(--primary)}
+    .step-row{display:flex;gap:10px;padding:9px 11px;border:1px solid var(--border);border-radius:6px;margin-bottom:8px;background:#fff;align-items:flex-start}
+    .step-idx{background:var(--navy);color:#fff;font-weight:700;min-width:24px;height:24px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:0.8rem;margin-top:2px;flex-shrink:0}
+    .step-txt{font-size:0.89rem;color:var(--slate-dark);flex:1}
+    .step-txt b.st-head{display:block;color:var(--navy);font-size:0.92rem;margin-bottom:2px}
+    .kbd{display:inline-block;background:#f1f5f9;color:var(--navy);border:1px solid #cbd5e1;padding:0 6px;border-radius:4px;font-family:Consolas,'Mukta',sans-serif;font-size:0.82rem;font-weight:600}
+    .kbd.blue{background:var(--primary);color:#fff;border-color:var(--primary)}
+    .kbd.green{background:var(--green);color:#fff;border-color:var(--green)}
+    .support-card{background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:16px 18px;margin-top:16px}
+    .support-card h3{font-size:0.98rem;color:#991b1b;margin-bottom:8px}
+    .err-row{background:#fff;border:1px solid #fee2e2;padding:9px 12px;border-radius:6px;margin-bottom:7px;font-size:0.87rem;color:var(--slate-dark)}
+    .err-row strong{color:#991b1b}
+    .legal-footer{background-color:#0b192c;border-top:4px solid #fbbf24;color:#e2e8f0;padding:22px 16px;text-align:center;margin-top:auto}
+    .legal-footer-inner{max-width:820px;margin:0 auto}
+    .copyright-title{display:inline-flex;align-items:center;justify-content:center;gap:7px;color:#facc15;font-size:1rem;font-weight:700;margin-bottom:6px}
+    .shield-icon{width:18px;height:18px;stroke:#facc15;fill:none;stroke-width:2.2;flex-shrink:0}
+    .copyright-desc{font-size:0.88rem;line-height:1.6;color:#cbd5e1}
+    .copyright-desc span{color:#facc15;font-weight:700}
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="nav-inner">
+    <div class="brand">
+      <div class="brand-logo-wrap" title="SmartCRC Logo">
+        <svg viewBox="0 0 100 100" width="40" height="40">
+          <polygon points="50,6 53,13 60,16 53,19 50,26 47,19 40,16 47,13" fill="#f59e0b"/>
+          <polyline points="26,35 37,26 50,36 66,28 74,18" fill="none" stroke="#0d9488" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="50" y1="36" x2="50" y2="48" stroke="#0d9488" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="26" cy="35" r="4" fill="#ffffff" stroke="#0d9488" stroke-width="3"/>
+          <circle cx="37" cy="26" r="4.5" fill="#0d9488"/>
+          <circle cx="50" cy="36" r="4.5" fill="#0d9488"/>
+          <circle cx="66" cy="28" r="4.5" fill="#0d9488"/>
+          <circle cx="74" cy="18" r="4" fill="#ffffff" stroke="#0d9488" stroke-width="3"/>
+          <path d="M14,46 L48,52 L48,84 L14,78 Z" fill="#f59e0b"/>
+          <path d="M52,52 L86,46 L86,78 L52,84 Z" fill="#1e3a8a"/>
+          <path d="M14,46 L31,49 L31,64 L14,61 Z" fill="#1e3a8a"/>
+          <path d="M69,49 L86,46 L86,61 L69,64 Z" fill="#f59e0b"/>
+          <path d="M52,67 L69,64 L69,81 L52,84 Z" fill="#0d9488"/>
+          <path d="M10,49 L10,82 L49,89 L50,91 L51,89 L90,82 L90,49" fill="none" stroke="#1e3a8a" stroke-width="4" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Smart<span>CRC</span></h1>
+        <p>केंद्रप्रमुख व अधिकारी वर्गासाठी No-Code Project Generator</p>
+      </div>
+    </div>
+    <div class="nav-tools">
+      <button type="button" class="btn-sm" onclick="exportProjectBackup()">Save Config</button>
+      <label class="btn-sm" style="margin:0;">
+        Load Config <input type="file" accept=".json" style="display:none;" onchange="importProjectBackup(this)">
+      </label>
+      <span class="env-tag">Apps Script 2026</span>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="project-panel">
+    <label for="projectType">प्रकल्प प्रकार निवडा (Select Project Type)</label>
+    <select id="projectType" class="project-select" onchange="onProjectChange()">
+      <option value="1">Project 1: Google Form (स्वयंचलित फॉर्म व प्रतिसाद शीट)</option>
+      <option value="2">Project 2: Web App (शाळा-UDISE ड्रॉप-डाऊन, MDM व A4 अहवाल प्रणाली)</option>
+      <option value="3">Project 3: Website (केंद्र पोर्टल, Dual Login व Google Sites एम्बेड)</option>
+    </select>
+    <div id="projDescBar" class="proj-summary"></div>
+    <div class="tpl-row">
+      <span class="tpl-label">तयार नमुने (Templates):</span>
+      <div id="templateButtons" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+    </div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="card">
+    <div class="card-header">
+      <h2>1. कार्यालयाचे शीर्षक, संबंधित अधिकारी नाव व शासकीय रंगसंगती</h2>
+      <span class="step-tag">Step 1 of 3</span>
+    </div>
+    <div id="logoUploadSection" class="logo-bar" style="display:none;">
+      <div class="logo-box" id="logoThumbPreview">LOGO</div>
+      <div style="flex:1; min-width:220px;">
+        <label class="field-lbl">कार्यालय / केंद्राचा लोगो (Logo Image)</label>
+        <span class="hint">PNG/JPG फाईल अपलोड करा किंवा थेट Image URL द्या (हेडिंगच्या डाव्या बाजूला दिसेल):</span>
+        <div class="grid-2" style="gap:8px; margin-top:4px;">
+          <input type="file" id="logoFileInput" accept="image/*" onchange="handleLogoUpload(this)" style="padding:5px; font-size:0.84rem;">
+          <input type="text" id="logoUrlInput" placeholder="किंवा Logo Image URL पेस्ट करा..." oninput="handleLogoUrl(this.value)">
+        </div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="fg">
+        <label class="field-lbl">मुख्य शीर्षक (Form / Website Heading)</label>
+        <input type="text" id="p_title" oninput="updateLivePreview()">
+      </div>
+      <div class="fg">
+        <label class="field-lbl">उपशीर्षक / कार्यालय व तालुका नाव</label>
+        <input type="text" id="p_sub" oninput="updateLivePreview()">
+      </div>
+      <div class="fg">
+        <label class="field-lbl">संबंधित अधिकारी नाव व पदनाम (हेडिंग व Footer मध्ये दिसेल)</label>
+        <input type="text" id="p_officer" value="श्री. पदमाकर शिंदे (केंद्र समन्वयक, सावरगाव)" oninput="updateLivePreview()">
+      </div>
+      <div class="fg">
+        <label class="field-lbl">अधिकारी नावाची हेडिंगमधील जागा</label>
+        <select id="p_pos" onchange="updateLivePreview()">
+          <option value="below">मुख्य शीर्षकाच्या बरोबर खाली (Sub-header)</option>
+          <option value="above">मुख्य शीर्षकाच्या वरच्या पट्टीत (Top Strip)</option>
+          <option value="right">हेडिंगच्या उजव्या बाजूला (Right Badge)</option>
+        </select>
+      </div>
+    </div>
+    <div id="proj1_extra" class="fg">
+      <label class="field-lbl">केंद्रांची नावे (Dropdown पर्यायांसाठी स्वल्पविराम ',' देऊन लिहा)</label>
+      <input type="text" id="p1_clusters" value="सावरगाव, उमरी बु., माजलगाव, किट्टी आडगाव, पात्रुड" oninput="updateLivePreview()">
+    </div>
+    <div id="proj3_extra" class="grid-2" style="display:none;">
+      <div class="fg">
+        <label class="field-lbl">Super Admin (अधिकारी) Username</label>
+        <input type="text" id="p3_user" value="admin">
+      </div>
+      <div class="fg">
+        <label class="field-lbl">Super Admin Password</label>
+        <input type="text" id="p3_pass" value="crc@2026">
+      </div>
+    </div>
+    <div class="fg" style="margin-bottom:0;">
+      <label class="field-lbl">शासकीय व व्यावसायिक रंगसंगती निवडा (Official Color Theme)</label>
+      <div class="swatch-row" id="colorPicker">
+        <div class="swatch selected" data-hex="#0f172a" data-accent="#fbbf24" onclick="selectColor(this)">
+          <span class="swatch-dot" style="background:#0f172a;"></span> Official Navy Slate
+        </div>
+        <div class="swatch" data-hex="#1e3a8a" data-accent="#93c5fd" onclick="selectColor(this)">
+          <span class="swatch-dot" style="background:#1e3a8a;"></span> Administrative Indigo
+        </div>
+        <div class="swatch" data-hex="#064e3b" data-accent="#fde047" onclick="selectColor(this)">
+          <span class="swatch-dot" style="background:#064e3b;"></span> Forest Gov Green
+        </div>
+        <div class="swatch" data-hex="#334155" data-accent="#f59e0b" onclick="selectColor(this)">
+          <span class="swatch-dot" style="background:#334155;"></span> Classic Charcoal
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="card">
+    <div class="card-header">
+      <h2>2. प्रणाली सुविधा व आवश्यक गणना (Modules & Requirements)</h2>
+      <span class="step-tag">Step 2 of 3</span>
+    </div>
+    <label class="field-lbl" style="margin-bottom:6px;">अ) मानक तांत्रिक सुविधा (Standard Modules - टिक करा):</label>
+    <div class="mod-grid" id="standardModulesGrid"></div>
+    <div class="fg" style="margin-bottom:0;">
+      <div class="voice-hdr">
+        <label class="field-lbl" style="margin:0;">ब) तुमच्या हव्या असलेल्या प्रणालीचे वर्णन करा (येथे लिहिलेले नियम थेट कोडमध्ये येतील):</label>
+        <button type="button" class="btn-voice" id="voiceBtn" onclick="startMarathiVoice()">Voice Input (मराठी)</button>
+      </div>
+      <textarea id="p_purpose" rows="2" placeholder="उदा. मुले व मुलींची स्वतंत्र संख्या भरताच एकूण बेरीज आपोआप मोजावी, शालेय पोषण आहार तांदूळ हिशोब दिसावा, A4 काळ्या-पांढऱ्या रंगात स्वच्छ प्रिंट यावी..."></textarea>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="card">
+    <div class="card-header">
+      <h2 id="step3Heading">3. प्रश्न / डेटाबेस रकाने व Live Preview</h2>
+      <span class="step-tag">Step 3 of 3</span>
+    </div>
+    <div class="col-list-wrap">
+      <div class="col-list-top">
+        <span>रकान्यांची रचना (सर्व संख्यात्मक रकाने केवळ इंग्रजी अंक 0-9 स्वीकारतील)</span>
+        <button type="button" class="btn-sm" style="background:var(--navy); color:#fff; border-color:var(--navy);" onclick="addColRow()">+ नवीन रकाना जोडा</button>
+      </div>
+      <div id="colsContainer"></div>
+    </div>
+    <div class="preview-shell">
+      <div class="preview-bar">
+        <span>Live Structural Preview (Mukta Font | English Digits 0-9)</span>
+        <span id="prevThemeLabel">Theme: Official Navy Slate</span>
+      </div>
+      <div id="liveHeaderBox" class="live-hdr" style="background:#0f172a;">
+        <div id="liveTopStrip" style="font-size:0.78rem; color:#fbbf24; font-weight:600; display:none; margin-bottom:3px;"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div class="live-hdr-row">
+            <img id="liveLogoImg" class="live-logo" alt="Logo">
+            <div>
+              <h3 id="liveTitle" style="font-size:1.15rem; font-weight:700;">शीर्षक</h3>
+              <div id="liveSub" style="font-size:0.84rem; opacity:0.9;">उपशीर्षक</div>
+              <div id="liveBelowOfficer" style="font-size:0.82rem; color:#fde68a; font-weight:600; margin-top:2px;"></div>
+            </div>
+          </div>
+          <div id="liveRightOfficer" style="background:rgba(255,255,255,0.12); padding:4px 10px; border-radius:5px; font-size:0.8rem; display:none;"></div>
+        </div>
+      </div>
+      <div class="live-body" id="liveBodyFields"></div>
+      <div class="live-mini-footer" id="liveFooterPreview">
+        <span style="font-size:0.72rem; opacity:0.9;">Powered by SmartCRC</span> &nbsp;|&nbsp; संबंधित अधिकारी: <b>श्री. पदमाकर शिंदे</b>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" class="btn-primary-action" id="mainGenBtn" onclick="generateEverything()">कोड तयार करा (Generate Production Code)</button>
+
+  <!-- OUTPUT -->
+  <div id="outputSection" class="output-wrap">
+    <div class="ver-bar">
+      <div>
+        <span class="ver-tag" id="versionBadge">Version 1.0</span>
+        <strong style="margin-left:8px;" id="versionTitle">Production Code Ready</strong>
+      </div>
+      <span style="font-size:0.82rem; color:#cbd5e1;" id="versionTime"></span>
+    </div>
+    <div class="note-strip" id="updateAdviceBox"></div>
+    <div class="spec-box">
+      <h3>तयार केलेल्या कोडमधील समाविष्ट तांत्रिक मानके व सुविधा:</h3>
+      <ul id="includedFeaturesList"></ul>
+    </div>
+    <div class="code-card">
+      <div class="code-where">
+        <strong>File 1: Code.gs</strong> — Google Sheet मधील <b>Extensions &rarr; Apps Script</b> उघडून <b>Code.gs</b> मधील जुना कोड काढून हा कोड पेस्ट करा.
+      </div>
+      <div class="code-snippet-box">
+        <div class="code-lines" id="prev_gs"></div>
+        <button type="button" class="btn-copy" onclick="copyStored('gs', this)">Code.gs कॉपी करा</button>
+      </div>
+    </div>
+    <div id="htmlCardBox" class="code-card">
+      <div class="code-where">
+        <strong>File 2: Index.html</strong> — Apps Script मध्ये डाव्या पॅनेलवर <b>Files (+) &rarr; HTML</b> वर क्लिक करून <b>Index</b> नावाची फाईल बनवा आणि हा कोड पेस्ट करा.
+      </div>
+      <div class="code-snippet-box">
+        <div class="code-lines" id="prev_html"></div>
+        <button type="button" class="btn-copy" onclick="copyStored('html', this)">Index.html कॉपी करा</button>
+      </div>
+    </div>
+    <div id="dynamicGuideBox" class="guide-card"></div>
+    <div class="support-card">
+      <h3>तांत्रिक अडचण किंवा Error निवारण मार्गदर्शन</h3>
+      <div class="err-row" style="background:#fffbeb; border-color:#fde68a;">
+        <strong>स्क्रीनशॉटद्वारे त्वरित निराकरण:</strong> कोड पेस्ट करताना किंवा रन करताना लाल अक्षरात कोणताही Error दिसल्यास स्क्रीनचा स्पष्ट Screenshot घेऊन Gemini चॅटमध्ये अपलोड करा; नेमकी ओळ तपासून त्वरित दुरुस्ती दिली जाईल.
+      </div>
+      <div class="err-row"><strong>1. Authorization required / This app isn't verified:</strong> पॉप-अपवर <span class="kbd blue">Review Permissions</span> &rarr; Gmail निवडा &rarr; <span class="kbd">Advanced</span> &rarr; <span class="kbd">Go to ... (unsafe)</span> &rarr; <span class="kbd blue">Allow</span> वर क्लिक करा.</div>
+      <div class="err-row"><strong>2. Script function not found:</strong> कोड पेस्ट केल्यानंतर <span class="kbd">Save project</span> (Ctrl+S) दाबा आणि त्यानंतरच <span class="kbd blue">Run</span> वर क्लिक करा.</div>
+      <div class="err-row"><strong>3. Google Drive refused to connect:</strong> एकाच ब्राउझरमध्ये एकापेक्षा जास्त Gmail लॉगिन असल्यास हा एरर येतो. लिंक नवीन <b>Incognito Window</b> मध्ये उघडा.</div>
+      <div class="err-row"><strong>4. सुधारित आवृत्ती (Version 2.0) लाइव्ह करणे:</strong> नवीन कोड सेव्ह केल्यानंतर <span class="kbd blue">Deploy &rarr; Manage deployments</span> &rarr; Edit &rarr; <b>Version: New version</b> निवडून पुन्हा <span class="kbd blue">Deploy</span> करा.</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN GENERATOR WEBSITE COPYRIGHT FOOTER -->
+<footer class="legal-footer">
+  <div class="legal-footer-inner">
+    <div class="copyright-title">
+      <svg class="shield-icon" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span>© 2026 SaveZPSchools.in. सर्व हक्क राखीव.</span>
+    </div>
+    <p class="copyright-desc">
+      'SmartCRC' (केंद्रप्रमुख व अधिकारी वर्गासाठी No-Code Project Generator) या प्रणालीतील सर्व तांत्रिक संरचना, सॉफ्टवेअर कोड आणि डिझाइन <span>SaveZPSchools.in</span> यांच्या मालकीचे आहे. पूर्वपरवानगीशिवाय याचा गैरवापर किंवा पुनरुत्पादन करण्यास सक्त मनाई आहे.
+    </p>
+  </div>
+</footer>
+
+<script>
+const STORE={};let selectedColor={hex:'#0f172a',accent:'#fbbf24',name:'Official Navy Slate'};let currentLogoData="";let codeVersion=0;let lastColumnSignature="";
+
+const FORM_QUESTION_TYPES=[
+  {val:"text",label:"Short Answer (लहान उत्तर)"},
+  {val:"paragraph",label:"Paragraph (सविस्तर उत्तर)"},
+  {val:"number",label:"Number (इंग्रजी अंक 0-9)"},
+  {val:"radio",label:"Multiple Choice (एकाची निवड)"},
+  {val:"checkbox",label:"Checkboxes (अनेक पर्याय)"},
+  {val:"dropdown",label:"Dropdown (पर्याय यादी)"},
+  {val:"scale",label:"Linear Scale (1 ते 5 रेटिंग)"},
+  {val:"grid",label:"Multiple Choice Grid (कोष्टक)"},
+  {val:"date",label:"Date (तारीख)"},
+  {val:"time",label:"Time (वेळ)"},
+  {val:"section",label:"Section Header (नवीन विभाग)"}
+];
+const WEB_COLUMN_TYPES=[
+  {val:"text",label:"मजकूर (Text)"},
+  {val:"number",label:"संख्या (Number 0-9)"},
+  {val:"date",label:"तारीख (Date)"},
+  {val:"dropdown",label:"पर्याय (Dropdown)"}
+];
+const PROJECT_MODULES={
+  "1":[
+    {id:"m1_progress",title:"Progress Bar (प्रगती पट्टी)",desc:"फॉर्म भरताना वरच्या बाजूला पूर्ण झालेली टक्केवारी दिसेल",checked:true},
+    {id:"m1_limit1",title:"Limit to 1 Response (एकच प्रतिसाद)",desc:"एका शाळेला/ईमेलला एकदाच फॉर्म भरता येईल",checked:false},
+    {id:"m1_confirm",title:"अधिकृत पोचपावती संदेश",desc:"सबमिट केल्यानंतर संबंधित अधिकारी संदर्भासह पोच दिसेल",checked:true},
+    {id:"m1_mdm",title:"MDM तांदूळ शिल्लक रकाना",desc:"शालेय पोषण आहार तांदूळ शिल्लक प्रश्न समाविष्ट करेल",checked:false}
+  ],
+  "2":[
+    {id:"m2_autocalc",title:"स्वयंचलित मुले + मुली बेरीज (Auto Sum)",desc:"संख्यात्मक रकाने भरताच एकूण बेरीज आपोआप मोजेल",checked:true},
+    {id:"m2_mdm",title:"MDM तांदूळ व खर्च कॅल्क्युलेटर",desc:"लाभार्थी संख्येवरून तांदूळ (Kg) व इंधन खर्च काढेल",checked:true},
+    {id:"m2_pending",title:"प्रलंबित शाळा ट्रॅकर + WhatsApp लिंक",desc:"माहिती न भरलेल्या शाळांची यादी व थेट रिमाइंडर लिंक",checked:true},
+    {id:"m2_a4print",title:"A4 Black & White Overlap-Free प्रिंट (Mukta)",desc:"मुक्ता फॉन्टमध्ये स्वच्छ काळ्या-पांढऱ्या रंगात A4 प्रिंट लेआउट",checked:true},
+    {id:"m2_totrow",title:"रिपोर्ट तळाशी एकूण बेरीज (Total Row)",desc:"लाइव्ह टेबलच्या शेवटी सर्व संख्यांची एकूण बेरीज दाखवेल",checked:true},
+    {id:"m2_excel",title:"Universal Excel Export (UTF-8 BOM)",desc:"कोणत्याही मोबाईल व लॅपटॉपवर मराठी अचूक उघडणारी Excel फाईल",checked:true}
+  ],
+  "3":[
+    {id:"m3_cards",title:"लाईव्ह डॅशबोर्ड कार्ड्स (English Digits 0-9)",desc:"एकूण शाळा, पट व सूचनांची आकडेवारी इंग्रजी अंकांत दाखवेल",checked:true},
+    {id:"m3_duallogin",title:"Dual Login (Super Admin + School UDISE)",desc:"अधिकारी पूर्ण नियंत्रण + शाळा लॉगिनद्वारे स्वतःची माहिती अपडेट",checked:true},
+    {id:"m3_charts",title:"पटसंख्या तुलनात्मक आलेख (Charts)",desc:"शाळानिहाय पटसंख्येचा स्वच्छ बार-चार्ट डॅशबोर्डवर दिसेल",checked:true},
+    {id:"m3_gallery",title:"उपक्रम व फोटो गॅलरी विभाग",desc:"Google Drive फोटो लिंकसह उपक्रमांची नोंद दाखवेल",checked:true},
+    {id:"m3_delete",title:"Admin Delete नियंत्रण",desc:"ॲडमिन पॅनेलमधून जुनी नोंद सुरक्षितपणे डिलीट करता येईल",checked:true},
+    {id:"m3_a4print",title:"A4 Black & White केंद्र गोषवारा प्रिंट",desc:"मुक्ता फॉन्टमध्ये A4 कागदावर न कापता येणारा कार्यालयीन अहवाल",checked:true}
+  ]
+};
+const PROJECT_TEMPLATES={
+  "1":[
+    {name:"मासिक पट व MDM अहवाल",title:"मासिक शालेय पटसंख्या व पोषण आहार अहवाल",sub:"समूह साधन केंद्र सावरगाव, ता. माजलगाव, जि. बीड",cols:[{name:"मुख्याध्यापकांचे नाव",type:"text",opts:""},{name:"मुले पटसंख्या",type:"number",opts:""},{name:"मुली पटसंख्या",type:"number",opts:""},{name:"MDM लाभार्थी संख्या",type:"number",opts:""},{name:"अहवाल दिनांक",type:"date",opts:""}]},
+    {name:"भौतिक सुविधा सर्वेक्षण (Grid + Checkboxes)",title:"शाळा भौतिक सुविधा व गुणवत्ता सर्वेक्षण",sub:"पंचायत समिती माजलगाव शिक्षण विभाग",cols:[{name:"विभाग 1: उपलब्ध भौतिक सुविधा",type:"section",opts:""},{name:"शाळेत उपलब्ध सुविधा निवडा",type:"checkbox",opts:"पिण्याचे पाणी, स्वच्छतागृह, वीज जोडणी, इंटरनेट, ग्रंथालय, खेळाचे मैदान"},{name:"इमारतीची सद्यस्थिती",type:"radio",opts:"उत्तम, किरकोळ दुरुस्ती, निर्लेखन आवश्यक"},{name:"विषयनिहाय अध्ययन स्तर",type:"grid",opts:"मराठी, गणित, इंग्रजी | अ श्रेणी, ब श्रेणी, क श्रेणी"},{name:"एकूण गुणवत्ता रेटिंग (1 ते 5)",type:"scale",opts:""}]},
+    {name:"पालक अभिप्राय फॉर्म",title:"पालक संवाद व शालेय उपक्रम अभिप्राय फॉर्म",sub:"जिल्हा परिषद प्राथमिक शाळा",cols:[{name:"पालकांचे पूर्ण नाव",type:"text",opts:""},{name:"विद्यार्थ्याची इयत्ता",type:"dropdown",opts:"इयत्ता 1 ली, इयत्ता 2 री, इयत्ता 3 री, इयत्ता 4 थी, इयत्ता 5 वी"},{name:"शाळेच्या उपक्रमांबद्दल समाधान (1 ते 5)",type:"scale",opts:""},{name:"पालकांच्या सूचना / अभिप्राय",type:"paragraph",opts:""}]}
+  ],
+  "2":[
+    {name:"दैनंदिन पट व MDM संकलन",title:"पंचायत समिती माजलगाव - दैनंदिन पट व MDM संकलन",sub:"शैक्षणिक वर्ष 2026-27 | शाळा-UDISE ऑटो ड्रॉप-डाऊन व लाईव्ह अहवाल",cols:[{name:"मुले उपस्थिती",type:"number",opts:""},{name:"मुली उपस्थिती",type:"number",opts:""},{name:"MDM लाभार्थी",type:"number",opts:""},{name:"मुख्याध्यापक मोबाईल",type:"number",opts:""}]},
+    {name:"CWSN दिव्यांग विद्यार्थी सर्वेक्षण",title:"केंद्रस्तरीय CWSN (विशेष गरजा असलेले बालक) सर्वेक्षण",sub:"समग्र शिक्षा अभियान | तालुका स्तरीय माहिती संकलन",cols:[{name:"विद्यार्थ्याचे नाव",type:"text",opts:""},{name:"इयत्ता",type:"dropdown",opts:"1 ली, 2 री, 3 री, 4 थी, 5 वी, 6 वी, 7 वी, 8 वी"},{name:"दिव्यांगत्व प्रकार",type:"dropdown",opts:"अस्थिव्यंग, कर्णबधिर, अल्पदृष्टी, बौद्धिक अक्षम, इतर"},{name:"UDID कार्ड उपलब्ध आहे का?",type:"dropdown",opts:"होय, नाही, प्रक्रिया सुरू"}]},
+    {name:"पाठ्यपुस्तक व गणवेश मागणी",title:"शैक्षणिक साहित्य, गणवेश व पाठ्यपुस्तक मागणी पोर्टल",sub:"समूह साधन केंद्र सावरगाव, ता. माजलगाव",cols:[{name:"इयत्ता 1 ते 5 पात्र पट",type:"number",opts:""},{name:"इयत्ता 6 ते 8 पात्र पट",type:"number",opts:""},{name:"एकूण गणवेश मागणी",type:"number",opts:""},{name:"मुख्याध्यापक नाव",type:"text",opts:""}]}
+  ],
+  "3":[
+    {name:"केंद्रप्रमुख कार्यालय (CRC Portal)",title:"समूह साधन केंद्र सावरगाव (CRC Portal)",sub:"ता. माजलगाव, जि. बीड | केंद्रस्तरीय शैक्षणिक व प्रशासकीय पोर्टल",cols:[{name:"शाळेचे नाव",type:"text",opts:""},{name:"UDISE कोड",type:"number",opts:""},{name:"मुले पट",type:"number",opts:""},{name:"मुली पट",type:"number",opts:""},{name:"शिक्षक संख्या",type:"number",opts:""}]},
+    {name:"जि. प. प्राथमिक शाळा पोर्टल",title:"जिल्हा परिषद प्राथमिक शाळा (शाळा पोर्टल)",sub:"गुणवत्तापूर्ण शिक्षण व उपक्रमशील शाळा | ता. माजलगाव, जि. बीड",cols:[{name:"इयत्ता",type:"text",opts:""},{name:"वर्गशिक्षक नाव",type:"text",opts:""},{name:"मुले पट",type:"number",opts:""},{name:"मुली पट",type:"number",opts:""}]}
+  ]
+};
+
+window.onload=function(){onProjectChange();};
+
+function onProjectChange(){
+  const pType=document.getElementById('projectType').value;
+  const tpls=PROJECT_TEMPLATES[pType];
+  const descMap={
+    "1":"Project 1 (Google Form): सर्व 10 प्रश्न प्रकार (Radio, Checkboxes, Grid, Scale, Date, Number 0-9) वापरून 1-क्लिकमध्ये फॉर्म व रंगीत Google Sheet तयार करा.",
+    "2":"Project 2 (Web App): Excel शाळा यादी जोडून UDISE ऑटो-फिल, MDM कॅल्क्युलेटर, प्रलंबित शाळा ट्रॅकर, UTF-8 Excel डाउनलोड व A4 B&W प्रिंट असलेले वेगवान Web App.",
+    "3":"Project 3 (Website): पब्लिक फ्रंट-एंड, Super Admin + School UDISE Dual Login, Charts आलेख व Google Sites वर एम्बेड होणारी मोबाईल-फ्रेंडली वेबसाइट."
+  };
+  document.getElementById('projDescBar').innerText=descMap[pType];
+  document.getElementById('templateButtons').innerHTML=tpls.map((t,idx)=>`<button type="button" class="tpl-chip" onclick="applyTemplate('${pType}',${idx})">${t.name}</button>`).join('');
+  document.getElementById('standardModulesGrid').innerHTML=PROJECT_MODULES[pType].map(m=>`<label class="mod-item"><input type="checkbox" id="${m.id}" ${m.checked?'checked':''}><span><strong>${m.title}</strong><small>${m.desc}</small></span></label>`).join('');
+  document.getElementById('proj1_extra').style.display=(pType==="1")?"block":"none";
+  document.getElementById('proj3_extra').style.display=(pType==="3")?"grid":"none";
+  document.getElementById('logoUploadSection').style.display=(pType==="2"||pType==="3")?"flex":"none";
+  document.getElementById('step3Heading').innerText=(pType==="1")?"3. Google Form प्रश्न प्रकार (10 प्रकार उपलब्ध) व Live Preview":"3. डेटाबेस रकाने (Columns) व Live Preview";
+  applyTemplate(pType,0);
+  document.getElementById('outputSection').style.display='none';
+}
+
+function applyTemplate(pType,idx){
+  const tpl=PROJECT_TEMPLATES[pType][idx];
+  document.getElementById('p_title').value=tpl.title;
+  document.getElementById('p_sub').value=tpl.sub;
+  const colWrap=document.getElementById('colsContainer');
+  colWrap.innerHTML="";
+  tpl.cols.forEach(c=>addColRow(c.name,c.type,c.opts));
+  updateLivePreview();
+}
+
+function startMarathiVoice(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert("कृपया Voice Input साठी Google Chrome ब्राउझर वापरा किंवा खाली टाईप करा.");return;}
+  const rec=new SR();rec.lang='mr-IN';rec.interimResults=false;
+  const btn=document.getElementById('voiceBtn');btn.classList.add('recording');btn.innerText="Listening...";
+  rec.onresult=function(e){const s=e.results[0][0].transcript;const b=document.getElementById('p_purpose');b.value=b.value?(b.value+" "+s):s;};
+  rec.onerror=rec.onend=function(){btn.classList.remove('recording');btn.innerText="Voice Input (मराठी)";};
+  rec.start();
+}
+
+function handleLogoUpload(input){
+  if(!input.files||!input.files[0])return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    const img=new Image();
+    img.onload=function(){
+      const canvas=document.createElement('canvas');const maxSize=120;let w=img.width,h=img.height;
+      if(w>h){if(w>maxSize){h*=maxSize/w;w=maxSize}}else{if(h>maxSize){w*=maxSize/h;h=maxSize}}
+      canvas.width=w;canvas.height=h;canvas.getContext('2d').drawImage(img,0,0,w,h);
+      currentLogoData=canvas.toDataURL('image/png');document.getElementById('logoUrlInput').value="";applyLogoToPreview();
+    };
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+function handleLogoUrl(url){currentLogoData=url.trim();applyLogoToPreview();}
+
+function applyLogoToPreview(){
+  const thumb=document.getElementById('logoThumbPreview');const liveImg=document.getElementById('liveLogoImg');const pType=document.getElementById('projectType').value;
+  if(currentLogoData&&(pType==="2"||pType==="3")){thumb.innerHTML=`<img src="${currentLogoData}" alt="Logo">`;liveImg.src=currentLogoData;liveImg.style.display="block";}
+  else{thumb.innerHTML="LOGO";liveImg.style.display="none";}
+}
+
+function selectColor(el){
+  document.querySelectorAll('.swatch').forEach(p=>p.classList.remove('selected'));el.classList.add('selected');
+  selectedColor={hex:el.getAttribute('data-hex'),accent:el.getAttribute('data-accent'),name:el.innerText.trim()};
+  document.getElementById('prevThemeLabel').innerText="Theme: "+selectedColor.name;updateLivePreview();
+}
+
+function addColRow(name='',type='text',opts=''){
+  const pType=document.getElementById('projectType').value;
+  const typeList=(pType==="1")?FORM_QUESTION_TYPES:WEB_COLUMN_TYPES;
+  const optionsHtml=typeList.map(t=>`<option value="${t.val}" ${type===t.val?'selected':''}>${t.label}</option>`).join('');
+  const wrap=document.getElementById('colsContainer');const div=document.createElement('div');div.className='col-row';
+  div.innerHTML=`<input type="text" class="c-name" placeholder="प्रश्न / रकान्याचे नाव" value="${name}" oninput="updateLivePreview()"><select class="c-type" onchange="updateLivePreview()">${optionsHtml}</select><input type="text" class="c-opts" placeholder="पर्याय (उदा. होय, नाही | Grid: ओळी | स्तंभ)" value="${opts}" oninput="updateLivePreview()"><button type="button" class="btn-remove" onclick="this.parentElement.remove();updateLivePreview();" title="काढून टाका">X</button>`;
+  wrap.appendChild(div);updateLivePreview();
+}
+
+function getCols(){
+  const rows=document.querySelectorAll('#colsContainer .col-row');const list=[];
+  rows.forEach(r=>{
+    const name=r.querySelector('.c-name').value.trim();const type=r.querySelector('.c-type').value;
+    const rawOpts=r.querySelector('.c-opts').value.trim();const opts=rawOpts?rawOpts.split(',').map(s=>s.trim()).filter(Boolean):[];
+    if(name)list.push({name,type,opts,rawOpts});
+  });
+  return list;
+}
+
+function updateLivePreview(){
+  const pType=document.getElementById('projectType').value;
+  const title=document.getElementById('p_title').value||"Project Title";
+  const sub=document.getElementById('p_sub').value||"Office / Sub-heading";
+  const officer=document.getElementById('p_officer').value||"";
+  const pos=document.getElementById('p_pos').value;
+  const hdr=document.getElementById('liveHeaderBox');hdr.style.background=selectedColor.hex;hdr.style.borderBottomColor=selectedColor.accent;
+  document.getElementById('liveTitle').innerText=title;document.getElementById('liveSub').innerText=sub;applyLogoToPreview();
+  const topStrip=document.getElementById('liveTopStrip'),belowOff=document.getElementById('liveBelowOfficer'),rightOff=document.getElementById('liveRightOfficer');
+  topStrip.style.display='none';belowOff.style.display='none';rightOff.style.display='none';
+  if(officer){
+    if(pos==='above'){topStrip.style.display='block';topStrip.innerText=officer;}
+    else if(pos==='right'){rightOff.style.display='block';rightOff.innerText=officer;}
+    else{belowOff.style.display='block';belowOff.innerText=officer;}
+  }
+  const fPrev=document.getElementById('liveFooterPreview');
+  if(pType==="2"||pType==="3"){fPrev.style.display="block";fPrev.innerHTML=`<span style="font-size:0.72rem;opacity:0.9;">Powered by SmartCRC</span> &nbsp;|&nbsp; संबंधित अधिकारी: <b>${officer||'अधिकारी नाव'}</b>`;}
+  else{fPrev.style.display="none";}
+
+  const body=document.getElementById('liveBodyFields');let html='<div class="live-grid">';
+  if(pType==="1"||pType==="2"){
+    html+=`<div class="live-item"><span>1. केंद्र निवडा (Dropdown)</span><small>-- केंद्र निवडा --</small></div>`;
+    html+=`<div class="live-item"><span>2. शाळेचे नाव व 11-अंकी UDISE (0-9)</span><small>${pType==='2'?'शाळा निवडताच UDISE आपोआप भरेल':'शाळा व UDISE नोंद'}</small></div>`;
+  }else{
+    html+=`<div class="live-item"><span>एकूण शाळा व पटसंख्या (0-9)</span><small>20 शाळा | 1,850 विद्यार्थी</small></div>`;
+    html+=`<div class="live-item"><span>प्रवेश नियंत्रण (Dual Login)</span><small>Super Admin / School UDISE Login</small></div>`;
+  }
+  getCols().forEach(c=>{
+    if(c.type==='section'){html+=`<div class="live-item" style="grid-column:1/-1;background:#e2e8f0;"><span>Section: ${c.name}</span></div>`;}
+    else{const desc=c.opts.length?c.opts.join(', '):`${c.type} (English Digits 0-9)`;html+=`<div class="live-item"><span>${c.name}</span><small>${desc}</small></div>`;}
+  });
+  body.innerHTML=html+'</div>';
+}
+
+function exportProjectBackup(){
+  const data={projectType:document.getElementById('projectType').value,title:document.getElementById('p_title').value,sub:document.getElementById('p_sub').value,officer:document.getElementById('p_officer').value,pos:document.getElementById('p_pos').value,clusters:document.getElementById('p1_clusters').value,purpose:document.getElementById('p_purpose').value,color:selectedColor,cols:getCols()};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='SmartCRC_Config.json';a.click();
+}
+
+function importProjectBackup(input){
+  if(!input.files||!input.files[0])return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      const d=JSON.parse(e.target.result);document.getElementById('projectType').value=d.projectType||"1";onProjectChange();
+      document.getElementById('p_title').value=d.title||"";document.getElementById('p_sub').value=d.sub||"";document.getElementById('p_officer').value=d.officer||"";document.getElementById('p_pos').value=d.pos||"below";
+      if(d.clusters)document.getElementById('p1_clusters').value=d.clusters;document.getElementById('p_purpose').value=d.purpose||"";
+      const colWrap=document.getElementById('colsContainer');colWrap.innerHTML="";
+      (d.cols||[]).forEach(c=>addColRow(c.name,c.type,c.rawOpts||(c.opts||[]).join(', ')));updateLivePreview();alert("Configuration यशस्वीरित्या लोड झाले.");
+    }catch(err){alert("अवैध Configuration फाईल.");}
+  };
+  reader.readAsText(input.files[0]);
+}
+
+function setPreview(key,previewId,text){
+  STORE[key]=text;const lines=text.split('\n');const el=document.getElementById(previewId);
+  el.innerHTML=`<strong>[v${codeVersion}.0 | ${lines.length} Lines]</strong>\n`+lines.slice(0,2).join('\n').replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+"\n...";
+}
+
+function copyStored(key,btn){
+  navigator.clipboard.writeText(STORE[key]||'').then(()=>{const old=btn.innerText;btn.innerText="Copied!";setTimeout(()=>btn.innerText=old,2000);});
+}
+
+function isChecked(id){const el=document.getElementById(id);return el?el.checked:false;}
+
+function generateEverything(){
+  const pType=document.getElementById('projectType').value;
+  const title=document.getElementById('p_title').value.trim();
+  const sub=document.getElementById('p_sub').value.trim();
+  const officer=document.getElementById('p_officer').value.trim()||"संबंधित अधिकारी";
+  const pos=document.getElementById('p_pos').value;
+  const purpose=document.getElementById('p_purpose').value.trim();
+  const cols=getCols();const hex=selectedColor.hex;const accent=selectedColor.accent;
+
+  codeVersion+=1;
+  const nowTime=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+  const newColSig=pType+"|"+cols.map(c=>c.name+":"+c.type).join(",");
+  const colsChanged=(lastColumnSignature!==""&&lastColumnSignature!==newColSig);
+  lastColumnSignature=newColSig;
+
+  document.getElementById('versionBadge').innerText=`Version ${codeVersion}.0`;
+  document.getElementById('versionTitle').innerText=codeVersion===1?"Production Code Ready":`Updated Code (Version ${codeVersion}.0)`;
+  document.getElementById('versionTime').innerText=`Generated at ${nowTime}`;
+  document.getElementById('mainGenBtn').innerText=`सुधारित कोड तयार करा (Generate Version ${codeVersion+1}.0)`;
+
+  const adviceEl=document.getElementById('updateAdviceBox');
+  if(codeVersion===1){adviceEl.innerHTML=`<strong>Version 1.0 निर्देश:</strong> खालील कोड कॉपी करून Apps Script मध्ये पेस्ट करा आणि खाली दिलेल्या पायऱ्यांनुसार Run व Deploy करा.`;}
+  else if(colsChanged){adviceEl.innerHTML=`<strong>Version ${codeVersion}.0 निर्देश (रकाने बदलले आहेत):</strong> नवीन कॉलम जोडल्यामुळे <b>Code.gs</b> आणि <b>Index.html</b> दोन्ही अपडेट करा आणि पुन्हा <code>setup</code> फंक्शन <b>Run</b> करा.`;}
+  else{adviceEl.innerHTML=`<strong>Version ${codeVersion}.0 निर्देश (जुना डेटा सुरक्षित):</strong> फक्त सुविधा किंवा डिझाइन बदलल्यामुळे केवळ <b>Index.html</b> मधील कोड अपडेट करा आणि <b>Deploy &rarr; Manage deployments &rarr; Edit &rarr; New version</b> करा.`;}
+
+  const summary=[];
+  if(pType==="2"||pType==="3"){summary.push(`<strong>फूटर (Footer):</strong> तयार होणाऱ्या वेबॲप/वेबसाइटच्या तळाशी लहान अक्षरात <b>Powered by SmartCRC | संबंधित अधिकारी: ${officer}</b> समाविष्ट केले आहे.`);}
+  summary.push(`<strong>अधिकृत मानके:</strong> संपूर्ण फॉर्म, डॅशबोर्ड, कोष्टक व प्रिंटमध्ये केवळ <b>इंग्रजी अंक (0-9)</b> वापरण्याची सक्ती लागू केली आहे.`);
+  summary.push(`<strong>A4 Black & White Print (Mukta Font):</strong> प्रिंट काढताना मजकूर किंवा रकाने एकमेकांवर न येता (No Overlap) मुक्ता फॉन्टमध्ये स्वच्छ A4 साईजवर बसेल अशी रचना केली आहे.`);
+  summary.push(`<strong>Universal Mobile & Laptop Excel Export:</strong> डाउनलोड होणारी एक्सेल फाईल UTF-8 BOM मानकासह असल्याने सर्व मोबाईल व संगणकावर मराठी अक्षरे अचूक उघडतील.`);
+
+  if(pType==="1"){
+    document.getElementById('htmlCardBox').style.display='none';
+    const clusters=document.getElementById('p1_clusters').value.split(',').map(s=>s.trim()).filter(Boolean);
+    const mProgress=isChecked('m1_progress')||/प्रगती|progress/i.test(purpose);
+    const mLimit1=isChecked('m1_limit1')||/एकदाच|limit 1/i.test(purpose);
+    const mConfirm=isChecked('m1_confirm');
+    const mMdm=isChecked('m1_mdm')||/पोषण|आहार|mdm/i.test(purpose);
+    summary.push(`<strong>Google Form प्रश्न (${cols.length}):</strong> ${cols.map(c=>c.name).join(', ')} (सर्व संख्यात्मक प्रश्नांना 0-9 Validation सह).`);
+
+    const gs1=`function createAutoForm() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var form = FormApp.create(${JSON.stringify(title)});
+  form.setDescription(${JSON.stringify(sub + "\\nसंबंधित अधिकारी: " + officer + "\\n(सूचना: सर्व आकडेवारी केवळ इंग्रजी अंकांत 0-9 भरावी.)" + (purpose ? "\\n" + purpose.replace(/\n/g, ' ') : ""))});
+  form.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
+  ${mProgress ? 'form.setProgressBar(true);' : ''}
+  ${mLimit1 ? 'form.setLimitOneResponsePerUser(true);' : ''}
+  ${mConfirm ? `form.setConfirmationMessage(${JSON.stringify("धन्यवाद! आपली माहिती यशस्वीरित्या नोंदवली गेली आहे.\\nसंबंधित अधिकारी: " + officer)});` : ''}
+  form.addListItem().setTitle("केंद्राचे नाव निवडा").setChoiceValues(${JSON.stringify(clusters)}).setRequired(true);
+  form.addTextItem().setTitle("शाळेचे पूर्ण नाव").setRequired(true);
+  var udiseVal = FormApp.createTextValidation().setHelpText("केवळ 11 अंकी इंग्रजी UDISE कोड टाका (0-9).").requireTextMatchesPattern("^[0-9]{11}$").build();
+  form.addTextItem().setTitle("शाळेचा UDISE कोड (11 अंकी)").setValidation(udiseVal).setRequired(true);
+  var cols = ${JSON.stringify(cols)};
+  cols.forEach(function(c) {
+    if (c.type === "section") { form.addPageBreakItem().setTitle(c.name); }
+    else if (c.type === "paragraph") { form.addParagraphTextItem().setTitle(c.name).setRequired(true); }
+    else if (c.type === "radio") { form.addMultipleChoiceItem().setTitle(c.name).setChoiceValues(c.opts.length ? c.opts : ["होय", "नाही"]).setRequired(true); }
+    else if (c.type === "checkbox") { form.addCheckboxItem().setTitle(c.name).setChoiceValues(c.opts.length ? c.opts : ["पर्याय 1", "पर्याय 2"]).setRequired(true); }
+    else if (c.type === "dropdown") { form.addListItem().setTitle(c.name).setChoiceValues(c.opts.length ? c.opts : ["पर्याय 1", "पर्याय 2"]).setRequired(true); }
+    else if (c.type === "scale") { form.addScaleItem().setTitle(c.name).setBounds(1, 5).setLabels("सामान्य (1)", "उत्कृष्ट (5)").setRequired(true); }
+    else if (c.type === "grid") {
+      var parts = (c.rawOpts || "घटक 1, घटक 2 | अ, ब, क").split("|");
+      var rows = parts[0].split(",").map(function(s){return s.trim();}).filter(Boolean);
+      var gridCols = (parts[1] || "अ, ब, क").split(",").map(function(s){return s.trim();}).filter(Boolean);
+      form.addGridItem().setTitle(c.name).setRows(rows).setColumns(gridCols).setRequired(true);
+    }
+    else if (c.type === "date") { form.addDateItem().setTitle(c.name).setRequired(true); }
+    else if (c.type === "time") { form.addTimeItem().setTitle(c.name).setRequired(true); }
+    else if (c.type === "number") {
+      var nv = FormApp.createTextValidation().requireNumber().setHelpText("केवळ इंग्रजी अंक टाका (0-9)").build();
+      form.addTextItem().setTitle(c.name).setValidation(nv).setRequired(true);
+    } else { form.addTextItem().setTitle(c.name).setRequired(true); }
+  });
+  ${mMdm ? 'form.addTextItem().setTitle("MDM तांदूळ शिल्लक (Kg)").setRequired(false);' : ''}
+  SpreadsheetApp.flush();
+  var sh = ss.getSheets()[0]; sh.setName("Form_Responses");
+  if (sh.getLastColumn() > 0) {
+    sh.getRange(1, 1, 1, sh.getLastColumn()).setBackground(${JSON.stringify(hex)}).setFontColor("#ffffff").setFontWeight("bold");
+    sh.setFrozenRows(1);
+  }
+  var url = form.getPublishedUrl();
+  Logger.log("Form Link: " + url);
+  SpreadsheetApp.getUi().alert("Google Form तयार झाला आहे!\\n\\nशेअर लिंक:\\n" + url);
+}`;
+    setPreview('gs','prev_gs',gs1);
+    renderGuide1();
+  }else if(pType==="2"){
+    document.getElementById('htmlCardBox').style.display='block';
+    const opts={
+      autoCalc:isChecked('m2_autocalc')||/मुले|मुली|बेरीज/.test(purpose),
+      mdm:isChecked('m2_mdm')||/पोषण|आहार|mdm|तांदूळ/i.test(purpose),
+      pending:isChecked('m2_pending')||/प्रलंबित|pending|whatsapp/i.test(purpose),
+      a4print:isChecked('m2_a4print')||/प्रिंट|print|a4/i.test(purpose),
+      totRow:isChecked('m2_totrow')||/एकूण बेरीज|total/i.test(purpose),
+      excel:isChecked('m2_excel')||/excel|डाउनलोड|csv/i.test(purpose)
+    };
+    summary.push(`<strong>डेटाबेस रकाने (${cols.length}):</strong> ${cols.map(c=>c.name).join(', ')}`);
+    const extraAutoCols=[];if(opts.autoCalc)extraAutoCols.push("एकूण बेरीज");if(opts.mdm)extraAutoCols.push("MDM तांदूळ (Kg)");
+
+    const gs2=`const COLS = ${JSON.stringify(cols)};
+const AUTO_COLS = ${JSON.stringify(extraAutoCols)};
+function setupDatabase() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let m = ss.getSheetByName("Master_Schools");
+  if (!m) {
+    m = ss.insertSheet("Master_Schools");
+    const sample = [["Cluster", "School_Name", "UDISE", "Mobile"], ["सावरगाव", "जि. प. प्रा. शाळा सावरगाव", "27270608501", "9822000001"], ["उमरी बु.", "जि. प. प्रा. शाळा एकबुर्जी", "27270602401", "9822000002"]];
+    m.getRange(1, 1, sample.length, 4).setValues(sample);
+    m.getRange(1, 1, 1, 4).setBackground(${JSON.stringify(hex)}).setFontColor("#ffffff").setFontWeight("bold");
+    m.setFrozenRows(1);
+  }
+  let r = ss.getSheetByName("Responses") || ss.insertSheet("Responses");
+  const hdrs = ["वेळ", "केंद्र", "शाळेचे नाव", "UDISE कोड"].concat(COLS.map(c => c.name)).concat(AUTO_COLS);
+  r.getRange(1, 1, 1, hdrs.length).setValues([hdrs]).setBackground(${JSON.stringify(hex)}).setFontColor("#ffffff").setFontWeight("bold");
+  r.setFrozenRows(1);
+}
+function doGet() { return HtmlService.createHtmlOutputFromFile("Index").setTitle(${JSON.stringify(title)}).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL); }
+function getInitialData() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  return { schools: ss.getSheetByName("Master_Schools").getDataRange().getValues().slice(1), responses: ss.getSheetByName("Responses").getDataRange().getValues(), cols: COLS };
+}
+function submitSchoolData(p) {
+  const r = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Responses");
+  const now = Utilities.formatDate(new Date(), "Asia/Kolkata", "dd/MM/yyyy HH:mm");
+  r.appendRow([now, p.cluster, p.school, p.udise].concat(p.values).concat(p.autoValues || []));
+  return { message: "माहिती यशस्वीरित्या जतन झाली!" };
+}`;
+    const html2=buildWebAppHtml(title,sub,officer,pos,hex,accent,currentLogoData,opts);
+    setPreview('gs','prev_gs',gs2);setPreview('html','prev_html',html2);renderGuide2();
+  }else{
+    document.getElementById('htmlCardBox').style.display='block';
+    const u=document.getElementById('p3_user').value.trim()||"admin";
+    const p=document.getElementById('p3_pass').value.trim()||"crc@2026";
+    const colNames=cols.map(c=>c.name);
+    const opts={
+      cards:isChecked('m3_cards'),
+      dualLogin:isChecked('m3_duallogin'),
+      charts:isChecked('m3_charts'),
+      gallery:isChecked('m3_gallery')||/फोटो|गॅलरी|gallery/i.test(purpose),
+      del:isChecked('m3_delete')||/डिलीट|delete/i.test(purpose),
+      a4print:isChecked('m3_a4print')||/प्रिंट|print|a4/i.test(purpose)
+    };
+    summary.push(`<strong>शाळा माहिती तक्ता रकाने (${colNames.length}):</strong> ${colNames.join(', ')}`);
+
+    const gs3=`const SCHOOL_COLS = ${JSON.stringify(colNames)};
+function initializePortal() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  setupSheet(ss, "Admin_Config", ["Role", "Username", "Password"], [["SUPER_ADMIN", ${JSON.stringify(u)}, ${JSON.stringify(p)}], ["SCHOOL", "27270608501", "12345"]]);
+  setupSheet(ss, "Schools_Data", SCHOOL_COLS, []);
+  setupSheet(ss, "Notices_GR", ["दिनांक", "परिपत्रक / सूचना शीर्षक", "लिंक (PDF/Drive)"], [["12/12/2026", "मासिक केंद्र संमेलन व ऑनलाइन माहिती अद्ययावत करणेबाबत", "https://drive.google.com"]]);
+  setupSheet(ss, "Activities", ["दिनांक", "उपक्रमाचे नाव", "माहिती", "फोटो लिंक"], [["09/12/2026", "केंद्रस्तरीय क्रीडा स्पर्धा व शैक्षणिक उपक्रम", "केंद्रातील सर्व शाळांचा उत्स्फूर्त सहभाग.", ""]]);
+}
+function setupSheet(ss, name, headers, rows) {
+  let sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    sh.getRange(1, 1, 1, headers.length).setValues([headers]).setBackground(${JSON.stringify(hex)}).setFontColor("#ffffff").setFontWeight("bold");
+    sh.setFrozenRows(1);
+    if (rows && rows.length) sh.getRange(2, 1, rows.length, headers.length).setValues(rows);
+  }
+}
+function doGet() { return HtmlService.createHtmlOutputFromFile("Index").setTitle(${JSON.stringify(title)}).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL); }
+function getPortalData() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sData = ss.getSheetByName("Schools_Data").getDataRange().getValues();
+  return { schoolHeaders: sData[0] || SCHOOL_COLS, schools: sData.slice(1), notices: ss.getSheetByName("Notices_GR").getDataRange().getValues().slice(1), activities: ss.getSheetByName("Activities").getDataRange().getValues().slice(1) };
+}
+function checkLogin(user, pass) {
+  const auth = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Admin_Config").getDataRange().getValues().slice(1);
+  const found = auth.find(r => String(r[1]) === user && String(r[2]) === pass);
+  return found ? { ok: true, role: String(found[0]), user: String(found[1]) } : { ok: false };
+}
+function addSchoolRow(rowArr) { SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Schools_Data").appendRow(rowArr); return true; }
+function addNotice(date, title, link) { SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Notices_GR").appendRow([date, title, link]); return true; }
+function addActivity(date, title, desc, img) { SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Activities").appendRow([date, title, desc, img || ""]); return true; }
+function deleteRowByIndex(sheetName, rowIndex) { SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName).deleteRow(rowIndex + 2); return true; }`;
+
+    const html3=buildCrcPortalHtml(title,sub,officer,pos,hex,accent,currentLogoData,opts);
+    setPreview('gs','prev_gs',gs3);setPreview('html','prev_html',html3);renderGuide3();
+  }
+
+  document.getElementById('includedFeaturesList').innerHTML=summary.map(s=>`<li>${s}</li>`).join('');
+  document.getElementById('outputSection').style.display='block';
+  document.getElementById('outputSection').scrollIntoView({behavior:'smooth'});
+}
+
+function buildHeaderHtml(title,sub,officer,pos,hex,accent,logoSrc){
+  const logoTag=logoSrc?`<img src="${logoSrc}" alt="Logo" style="width:50px;height:50px;border-radius:6px;border:1.5px solid ${accent};background:#fff;object-fit:cover;flex-shrink:0;">`:'';
+  const topPart=pos==='above'?`<div style="font-size:0.82rem;color:${accent};font-weight:600;margin-bottom:3px;">${officer}</div>`:'';
+  const belowPart=pos==='below'?`<div style="font-size:0.88rem;color:${accent};font-weight:600;margin-top:2px;">${officer}</div>`:'';
+  const rightPart=pos==='right'?`<div style="background:rgba(255,255,255,0.12);padding:5px 12px;border-radius:6px;font-size:0.84rem;">${officer}</div>`:'';
+  return `<header class="no-print" style="background:${hex};color:#fff;padding:16px 14px;border-bottom:3px solid ${accent};"><div style="max-width:1040px;margin:auto;">${topPart}<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;"><div style="display:flex;align-items:center;gap:12px;">${logoTag}<div><h1 style="font-size:1.35rem;font-weight:700;">${title}</h1><p style="font-size:0.9rem;opacity:0.9;">${sub}</p>${belowPart}</div></div>${rightPart}</div></div></header>`;
+}
+
+function buildProjectFooterHtml(officer){
+  return `<footer class="no-print" style="background:#0b192c;border-top:3px solid #fbbf24;color:#cbd5e1;text-align:center;padding:12px;margin-top:24px;font-size:0.78rem;"><span style="color:#94a3b8;">Powered by SmartCRC</span> &nbsp;|&nbsp; संबंधित अधिकारी: <b style="color:#facc15;">${officer}</b></footer>`;
+}
+
+function buildWebAppHtml(title,sub,officer,pos,hex,accent,logoSrc,opts){
+  return `<!DOCTYPE html><html lang="mr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&display=swap" rel="stylesheet"><style>
+*{box-sizing:border-box;font-family:'Mukta',sans-serif;margin:0;padding:0}body{background:#f8fafc;color:#0f172a;display:flex;flex-direction:column;min-height:100vh;font-size:15px}.container{max-width:1020px;width:100%;margin:18px auto;padding:0 12px;flex:1}.nav{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}.nav button{flex:1;min-width:130px;padding:9px;font-size:0.92rem;font-weight:700;border:1px solid #cbd5e1;border-radius:6px;cursor:pointer;background:#fff;color:#1e293b}.nav button.active{background:${hex};color:#fff;border-color:${hex}}.card{background:#fff;padding:16px;border-radius:8px;border:1px solid #e2e8f0}.fg{margin-bottom:11px}label{display:block;font-weight:600;margin-bottom:3px;font-size:0.9rem}input,select{width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:0.94rem}input[readonly]{background:#f1f5f9;font-weight:700}.btn{background:#047857;color:#fff;border:none;padding:10px;width:100%;font-size:0.98rem;font-weight:700;border-radius:6px;cursor:pointer}.btn-sec{background:#1e3a8a;color:#fff;border:none;padding:7px 12px;border-radius:5px;font-size:0.86rem;font-weight:600;cursor:pointer;margin-bottom:10px;margin-right:6px}.table-wrap{overflow-x:auto;width:100%}table{width:100%;border-collapse:collapse;margin-top:10px;font-size:0.88rem}th,td{border:1px solid #cbd5e1;padding:7px 8px;text-align:left;word-wrap:break-word}th{background:${hex};color:#fff}tr.tot-row{background:#f1f5f9;font-weight:700}.auto-box{background:#eff6ff;border:1px solid #bfdbfe;padding:9px 12px;border-radius:6px;margin-bottom:11px;font-weight:700;font-size:0.9rem;color:#1e3a8a}.pend-row{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid #fecaca;background:#fef2f2;margin-bottom:6px;border-radius:6px;font-size:0.9rem}.wa-btn{background:#047857;color:#fff;padding:4px 10px;border-radius:4px;text-decoration:none;font-size:0.82rem;font-weight:600}.print-only-hdr{display:none}@page{size:A4 portrait;margin:12mm}@media print{body{background:#fff!important;color:#000!important;font-size:11pt}.no-print,.nav,footer{display:none!important}.print-only-hdr{display:block!important;text-align:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px}.card{border:none!important;padding:0!important}.table-wrap{overflow:visible!important}table{width:100%!important;font-size:9.5pt!important}th,td{border:1px solid #000!important;padding:5px 6px!important;color:#000!important;background:#fff!important;page-break-inside:avoid}th{background:#f3f4f6!important}tr{page-break-inside:avoid}}
+</style></head><body>${buildHeaderHtml(title,sub,officer,pos,hex,accent,logoSrc)}
+<div class="container"><div class="nav no-print"><button id="b1" class="active" onclick="showTab(1)">1. माहिती भरा</button><button id="b2" onclick="showTab(2)">2. लाईव्ह अहवाल</button>${opts.pending?'<button id="b3" onclick="showTab(3)">3. प्रलंबित शाळा</button>':''}</div>
+<div id="p1" class="card"><div class="fg"><label>केंद्र निवडा</label><select id="clusterSel" onchange="filterSchools()"><option value="">-- केंद्र निवडा --</option></select></div><div class="fg"><label>शाळेचे नाव निवडा</label><select id="schoolSel" onchange="fillUdise()"><option value="">-- प्रथम केंद्र निवडा --</option></select></div><div class="fg"><label>UDISE कोड (11 अंकी - आपोआप भरेल)</label><input type="text" id="udiseInp" readonly></div><div id="dynFields"></div>${(opts.autoCalc||opts.mdm)?'<div id="autoCalcBanner" class="auto-box">स्वयंचलित गणना (0-9): 0</div>':''}<button class="btn" id="subBtn" onclick="saveData()">माहिती सबमिट करा</button></div>
+<div id="p2" class="card" style="display:none;"><div class="no-print" style="margin-bottom:8px;">${opts.excel?'<button class="btn-sec" onclick="downloadExcel()">Excel डाउनलोड करा</button>':''}${opts.a4print?'<button class="btn-sec" style="background:#0f172a;" onclick="window.print()">A4 Black & White प्रिंट</button>':''}<input type="text" id="searchBox" placeholder="शाळेचे नाव किंवा UDISE (0-9) शोधा..." onkeyup="renderTable()"></div><div class="print-only-hdr"><h2>${title}</h2><p>${sub} | संबंधित अधिकारी: ${officer}</p></div><div class="table-wrap" id="reportArea">लोड होत आहे...</div><div style="margin-top:32px;text-align:right;font-weight:700;font-size:0.92rem;">सही व शिक्का (${officer})</div></div>
+${opts.pending?'<div id="p3" class="card" style="display:none;"><h3 style="margin-bottom:10px;font-size:1.05rem;">प्रलंबित शाळा यादी (Pending Schools)</h3><div id="pendingArea"></div></div>':''}</div>${buildProjectFooterHtml(officer)}
+<script>let allSchools=[],allResponses=[],cols=[];const WANT_SUM=${opts.autoCalc};const WANT_MDM=${opts.mdm};const WANT_TOT=${opts.totRow};const WANT_PEND=${opts.pending};function toEngDigits(s){return String(s).replace(/[०-९]/g,d=>'0123456789'['०१२३४५६७८९'.indexOf(d)])}window.onload=function(){google.script.run.withSuccessHandler(d=>{allSchools=d.schools;allResponses=d.responses;cols=d.cols;const cSel=document.getElementById('clusterSel');[...new Set(allSchools.map(r=>r[0]))].forEach(c=>{if(c)cSel.innerHTML+='<option value="'+c+'">'+c+'</option>'});const df=document.getElementById('dynFields');cols.forEach((col,i)=>{let inp=col.type==='dropdown'?'<select id="f_'+i+'">'+col.opts.map(o=>'<option value="'+o+'">'+o+'</option>').join('')+'</select>':'<input type="'+(col.type==='number'?'text':col.type)+'" '+(col.type==='number'?'inputmode="numeric"':'')+' id="f_'+i+'" oninput="this.value=toEngDigits(this.value);calcAuto()">';df.innerHTML+='<div class="fg"><label>'+col.name+'</label>'+inp+'</div>'});renderTable();if(WANT_PEND)renderPending()}).getInitialData()};function calcAuto(){let sum=0;cols.forEach((c,i)=>{if(c.type==='number'&&!c.name.includes('मोबाईल')&&!c.name.includes('UDISE'))sum+=Number(toEngDigits(document.getElementById('f_'+i).value)||0)});const b=document.getElementById('autoCalcBanner');if(b){let txt=[];if(WANT_SUM)txt.push('एकूण संख्या बेरीज: '+sum);if(WANT_MDM)txt.push('MDM तांदूळ (100g): '+(sum*0.1).toFixed(2)+' Kg | इंधन खर्च: Rs. '+(sum*2.5).toFixed(0));b.innerText=txt.join(' | ')}}function showTab(n){[1,2,3].forEach(i=>{const p=document.getElementById('p'+i),b=document.getElementById('b'+i);if(p)p.style.display=i===n?'block':'none';if(b)b.className=i===n?'active':''})}function filterSchools(){const c=document.getElementById('clusterSel').value;const sSel=document.getElementById('schoolSel');sSel.innerHTML='<option value="">-- शाळा निवडा --</option>';document.getElementById('udiseInp').value='';allSchools.filter(r=>r[0]===c).forEach(r=>sSel.innerHTML+='<option value="'+r[1]+'" data-udise="'+toEngDigits(r[2])+'">'+r[1]+'</option>')}function fillUdise(){const sSel=document.getElementById('schoolSel');const opt=sSel.options[sSel.selectedIndex];document.getElementById('udiseInp').value=opt?(opt.getAttribute('data-udise')||''):''}function saveData(){const cluster=document.getElementById('clusterSel').value;const school=document.getElementById('schoolSel').value;const udise=toEngDigits(document.getElementById('udiseInp').value);if(!cluster||!school)return alert("केंद्र आणि शाळा निवडा!");let sum=0;const values=cols.map((c,i)=>{const v=toEngDigits(document.getElementById('f_'+i).value);if(c.type==='number'&&!c.name.includes('मोबाईल'))sum+=Number(v||0);return v});const autoVals=[];if(WANT_SUM)autoVals.push(sum);if(WANT_MDM)autoVals.push((sum*0.1).toFixed(2));const btn=document.getElementById('subBtn');btn.disabled=true;btn.innerText="Saving...";google.script.run.withSuccessHandler(res=>{alert(res.message);btn.disabled=false;btn.innerText="माहिती सबमिट करा";google.script.run.withSuccessHandler(d=>{allResponses=d.responses;renderTable();if(WANT_PEND)renderPending()}).getInitialData()}).submitSchoolData({cluster,school,udise,values,autoValues})}function renderTable(){if(!allResponses||!allResponses.length)return;const q=toEngDigits(document.getElementById('searchBox').value||'').toLowerCase();const hdrs=allResponses[0];let html='<table><thead><tr>'+hdrs.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>';const totals=new Array(hdrs.length).fill(0);allResponses.slice(1).forEach(r=>{const cleanRow=r.map(c=>toEngDigits(c));if(cleanRow.join(' ').toLowerCase().includes(q)){html+='<tr>'+cleanRow.map((c,idx)=>{if(idx>=4&&!isNaN(c)&&c!=='')totals[idx]+=Number(c);return'<td>'+c+'</td>'}).join('')+'</tr>'}});if(WANT_TOT){html+='<tr class="tot-row">'+hdrs.map((_,idx)=>idx===2?'<td>एकूण बेरीज</td>':(idx>=4?'<td>'+totals[idx]+'</td>':'<td></td>')).join('')+'</tr>'}document.getElementById('reportArea').innerHTML=html+'</tbody></table>'}function renderPending(){const done=new Set(allResponses.slice(1).map(r=>toEngDigits(r[3])));const pend=allSchools.filter(s=>!done.has(toEngDigits(s[2])));const el=document.getElementById('pendingArea');if(!pend.length){el.innerHTML='<p style="color:#047857;font-weight:700;">सर्व शाळांची माहिती पूर्ण झाली आहे.</p>';return}el.innerHTML=pend.map(s=>{const msg=encodeURIComponent('नमस्कार, कृपया '+s[1]+' ('+toEngDigits(s[2])+') ची माहिती "${title}" या पोर्टलवर त्वरित भरावी.');return'<div class="pend-row"><div><b>'+s[1]+'</b> ('+s[0]+' | UDISE: '+toEngDigits(s[2])+')</div><a class="wa-btn" href="https://wa.me/91'+toEngDigits(s[3]||'')+'?text='+msg+'" target="_blank">WhatsApp</a></div>'}).join('')}function downloadExcel(){let csv=allResponses.map(r=>r.map(v=>'"'+toEngDigits(v).replace(/"/g,'""')+'"').join(',')).join('\\n');const blob=new Blob(["\\uFEFF"+csv],{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='School_Report_UTF8.csv';a.click()}<\/script></body></html>`;
+}
+
+function buildCrcPortalHtml(title,sub,officer,pos,hex,accent,logoSrc,opts){
+  return `<!DOCTYPE html><html lang="mr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&display=swap" rel="stylesheet"><style>
+*{box-sizing:border-box;font-family:'Mukta',sans-serif;margin:0;padding:0}body{background:#f8fafc;color:#0f172a;display:flex;flex-direction:column;min-height:100vh;font-size:15px}.admin-btn{background:${accent};color:#0f172a;border:none;padding:7px 14px;border-radius:6px;font-size:0.88rem;font-weight:700;cursor:pointer;margin-left:6px}.container{max-width:1040px;width:100%;margin:18px auto;padding:0 14px;flex:1}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.stat-box{background:#fff;padding:12px;border-radius:8px;text-align:center;border:1px solid #e2e8f0;border-top:3px solid ${hex}}.stat-box h3{font-size:1.5rem;color:${hex}}.stat-box p{font-size:0.86rem;color:#475569;font-weight:600}.card{background:#fff;padding:16px 18px;border-radius:8px;margin-bottom:16px;border:1px solid #e2e8f0}.card h2{font-size:1.08rem;color:${hex};border-bottom:1px solid #e2e8f0;padding-bottom:6px;margin-bottom:12px}.table-wrap{overflow-x:auto;width:100%}table{width:100%;border-collapse:collapse;font-size:0.88rem}th,td{border:1px solid #cbd5e1;padding:7px 8px;text-align:left;word-wrap:break-word}th{background:${hex};color:#fff}.notice-item{padding:8px 0;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:0.92rem}.btn-link{background:#1e3a8a;color:#fff;padding:3px 10px;border-radius:4px;text-decoration:none;font-size:0.82rem;font-weight:600}.btn-del{background:#b91c1c;color:#fff;border:none;padding:3px 8px;border-radius:4px;cursor:pointer;font-size:0.8rem}.bar-row{margin-bottom:8px}.bar-fill{background:${hex};color:#fff;padding:2px 8px;border-radius:4px;font-size:0.8rem;font-weight:600}.modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);justify-content:center;align-items:center;padding:14px;z-index:100}.modal-box{background:#fff;padding:18px;border-radius:8px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto}input{width:100%;padding:8px;margin:4px 0 10px;border:1px solid #cbd5e1;border-radius:5px;font-size:0.92rem}.btn-save{background:#047857;color:#fff;border:none;padding:9px;width:100%;border-radius:5px;font-weight:700;cursor:pointer;font-size:0.92rem}.print-only-hdr{display:none}@media(max-width:600px){.stats{grid-template-columns:1fr}}@page{size:A4 portrait;margin:12mm}@media print{body{background:#fff!important;color:#000!important;font-size:11pt}.no-print,footer{display:none!important}.print-only-hdr{display:block!important;text-align:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px}.card{border:none!important;padding:0!important;margin-bottom:14px!important}.card h2{color:#000!important;border-bottom:1px solid #000!important}table{width:100%!important;font-size:9.5pt!important}th,td{border:1px solid #000!important;padding:5px!important;color:#000!important;background:#fff!important;page-break-inside:avoid}th{background:#f3f4f6!important}tr{page-break-inside:avoid}}
+</style></head><body>${buildHeaderHtml(title,sub,officer,pos,hex,accent,logoSrc)}
+<div class="container"><div class="print-only-hdr"><h2>${title}</h2><p>${sub} | संबंधित अधिकारी: ${officer}</p></div>
+<div class="no-print" style="text-align:right;margin-bottom:12px;">${opts.a4print?'<button class="admin-btn" style="background:#1e3a8a;color:#fff;" onclick="window.print()">A4 B&W अहवाल प्रिंट</button>':''}<button class="admin-btn" onclick="document.getElementById('adminModal').style.display='flex'">${opts.dualLogin?'Admin / School Login':'Admin Login'}</button></div>
+${opts.cards?'<div class="stats"><div class="stat-box"><h3 id="st_sc">0</h3><p>एकूण शाळा</p></div><div class="stat-box"><h3 id="st_pat">0</h3><p>एकूण पटसंख्या</p></div><div class="stat-box"><h3 id="st_not">0</h3><p>परिपत्रके व सूचना</p></div></div>':''}
+${opts.charts?'<div class="card no-print"><h2>शाळानिहाय पटसंख्या तुलनात्मक आलेख (Chart)</h2><div id="chartArea"></div></div>':''}
+<div class="card no-print"><h2>ताज्या सूचना व परिपत्रके</h2><div id="noticesList">लोड होत आहे...</div></div>
+<div class="card"><h2>शाळांची माहिती</h2><div class="table-wrap" id="schoolsWrap"></div><div style="margin-top:28px;text-align:right;font-weight:700;font-size:0.9rem;">सही व शिक्का (${officer})</div></div>
+<div class="card no-print"><h2>केंद्रातील उपक्रम ${opts.gallery?'व फोटो गॅलरी':''}</h2><div id="actList"></div></div></div>${buildProjectFooterHtml(officer)}
+<div id="adminModal" class="modal no-print"><div class="modal-box"><div style="display:flex;justify-content:space-between;margin-bottom:10px;"><h3 id="panelTitle" style="font-size:1.05rem;">लॉगिन पॅनेल</h3><button onclick="document.getElementById('adminModal').style.display='none'" style="border:none;background:none;font-size:1.1rem;cursor:pointer;font-weight:700;">X</button></div>
+<div id="loginView"><label>युजरनेम (Admin किंवा शाळा UDISE)</label><input type="text" id="u_inp"><label>पासवर्ड</label><input type="password" id="p_inp"><button class="btn-save" onclick="doLogin()">लॉगिन करा</button></div>
+<div id="dashView" style="display:none;"><div id="superOnlyBlock"><h4 style="font-size:0.95rem;">1. नवीन परिपत्रक जोडा</h4><input type="text" id="n_date" placeholder="दिनांक (12/12/2026)"><input type="text" id="n_title" placeholder="सूचनेचे शीर्षक"><input type="text" id="n_link" placeholder="Drive / PDF लिंक"><button class="btn-save" onclick="saveNotice()">सूचना जोडा</button><hr style="margin:12px 0;"></div><h4 style="font-size:0.95rem;">2. शाळा माहिती जोडा / अपडेट करा</h4><div id="dynAdminInputs"></div><button class="btn-save" onclick="saveSchool()">शाळा माहिती सेव्ह करा</button><hr style="margin:12px 0;"><h4 style="font-size:0.95rem;">3. नवीन उपक्रम ${opts.gallery?'व फोटो लिंक ':''}जोडा</h4><input type="text" id="a_date" placeholder="दिनांक (12/12/2026)"><input type="text" id="a_title" placeholder="उपक्रमाचे नाव"><input type="text" id="a_desc" placeholder="थोडक्यात माहिती">${opts.gallery?'<input type="text" id="a_img" placeholder="फोटो Image URL (ऐच्छिक)">':''}<button class="btn-save" onclick="saveAct()">उपक्रम जोडा</button></div></div></div>
+<script>let headers=[],userRole='';const ALLOW_DEL=${opts.del};const WANT_CHARTS=${opts.charts};function toEng(s){return String(s).replace(/[०-९]/g,d=>'0123456789'['०१२३४५६७८९'.indexOf(d)])}function loadAll(){google.script.run.withSuccessHandler(d=>{headers=d.schoolHeaders;if(document.getElementById('st_sc')){document.getElementById('st_sc').innerText=d.schools.length;document.getElementById('st_not').innerText=d.notices.length}let patSum=0,chartHtml='';let tbl='<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+(userRole==='SUPER_ADMIN'&&ALLOW_DEL?'<th class="no-print">कृती</th>':'')+'</tr></thead><tbody>';d.schools.forEach((r,idx)=>{let rowPat=0;const cleanR=r.map(v=>toEng(v));tbl+='<tr>'+cleanR.map((c,ci)=>{if(headers[ci]&&(headers[ci].includes('पट')||headers[ci].includes('मुले')||headers[ci].includes('मुली'))){patSum+=Number(c||0);rowPat+=Number(c||0)}return'<td>'+c+'</td>'}).join('')+(userRole==='SUPER_ADMIN'&&ALLOW_DEL?'<td class="no-print"><button class="btn-del" onclick="delRow(\\'Schools_Data\\','+idx+')">Delete</button></td>':'')+'</tr>';if(WANT_CHARTS){const w=Math.min(100,Math.max(12,rowPat/3));chartHtml+='<div class="bar-row"><div style="font-size:0.84rem;font-weight:600;">'+cleanR[0]+'</div><div class="bar-fill" style="width:'+w+'%;">पट: '+rowPat+'</div></div>'}});if(document.getElementById('st_pat'))document.getElementById('st_pat').innerText=patSum;if(WANT_CHARTS)document.getElementById('chartArea').innerHTML=chartHtml||'<p style="font-size:0.86rem;color:#64748b;">आलेखासाठी शाळा माहिती भरा.</p>';document.getElementById('schoolsWrap').innerHTML=tbl+'</tbody></table>';document.getElementById('dynAdminInputs').innerHTML=headers.map((h,i)=>'<input type="text" id="sc_'+i+'" placeholder="'+h+'" oninput="this.value=toEng(this.value)">').join('');document.getElementById('noticesList').innerHTML=d.notices.map((n,idx)=>'<div class="notice-item"><div><b>['+toEng(n[0])+']</b> '+n[1]+'</div><div><a class="btn-link" href="'+n[2]+'" target="_blank">पहा</a> '+(userRole==='SUPER_ADMIN'&&ALLOW_DEL?'<button class="btn-del" onclick="delRow(\\'Notices_GR\\','+idx+')">Delete</button>':'')+'</div></div>').reverse().join('');document.getElementById('actList').innerHTML=d.activities.map(a=>'<div style="padding:8px 0;border-bottom:1px solid #e2e8f0;font-size:0.9rem;"><b>'+a[1]+' ('+toEng(a[0])+')</b><p>'+a[2]+'</p>'+(a[3]?'<img src="'+a[3]+'" style="max-width:240px;border-radius:6px;margin-top:6px;">':'')+'</div>').reverse().join('')}).getPortalData()}window.onload=loadAll;function doLogin(){google.script.run.withSuccessHandler(res=>{if(res.ok){userRole=res.role;document.getElementById('loginView').style.display='none';document.getElementById('dashView').style.display='block';document.getElementById('panelTitle').innerText=res.role==='SUPER_ADMIN'?'Super Admin डॅशबोर्ड':'शाळा लॉगिन पॅनेल ('+res.user+')';if(res.role!=='SUPER_ADMIN')document.getElementById('superOnlyBlock').style.display='none';loadAll()}else alert("चुकीचा युजरनेम किंवा पासवर्ड!")}).checkLogin(document.getElementById('u_inp').value,document.getElementById('p_inp').value)}function saveNotice(){google.script.run.withSuccessHandler(()=>{alert("सूचना जोडली!");loadAll()}).addNotice(toEng(document.getElementById('n_date').value),document.getElementById('n_title').value,document.getElementById('n_link').value)}function saveSchool(){const row=headers.map((_,i)=>toEng(document.getElementById('sc_'+i).value));google.script.run.withSuccessHandler(()=>{alert("शाळा माहिती जतन झाली!");loadAll()}).addSchoolRow(row)}function saveAct(){const img=document.getElementById('a_img')?document.getElementById('a_img').value:'';google.script.run.withSuccessHandler(()=>{alert("उपक्रम जोडला!");loadAll()}).addActivity(toEng(document.getElementById('a_date').value),document.getElementById('a_title').value,document.getElementById('a_desc').value,img)}function delRow(sh,idx){if(confirm("खात्री आहे का? ही नोंद कायमची डिलीट होईल.")){google.script.run.withSuccessHandler(()=>loadAll()).deleteRowByIndex(sh,idx)}}<\/script></body></html>`;
+}
+
+function renderGuide1(){
+  document.getElementById('dynamicGuideBox').innerHTML=`<h3>Project 1 Deployment Guide: Google Form तयार करण्याच्या सविस्तर पायऱ्या</h3><div class="guide-sub">खालील Step 1 ते Step 10 क्रमाने एक-एक कृती करून पूर्ण करा.</div>
+  <div class="sec-divider">टप्पा अ : नवीन Google Sheet व Apps Script उघडणे</div>
+  <div class="step-row"><div class="step-idx">1</div><div class="step-txt"><b class="st-head">नवीन Google Sheet उघडा</b>ब्राउझरमध्ये नवीन टॅब उघडून ॲड्रेस बारमध्ये <span class="kbd">sheets.new</span> टाईप करा आणि Enter दाबा.</div></div>
+  <div class="step-row"><div class="step-idx">2</div><div class="step-txt"><b class="st-head">शीटला नाव द्या</b>शीटच्या वरच्या डाव्या कोपऱ्यातील <b>Untitled spreadsheet</b> वर क्लिक करून तुमच्या फॉर्मचे नाव टाईप करा.</div></div>
+  <div class="step-row"><div class="step-idx">3</div><div class="step-txt"><b class="st-head">Apps Script एडिटर उघडा</b>वरच्या मेनू बारमधील <span class="kbd">Extensions</span> &rarr; <span class="kbd">Apps Script</span> वर क्लिक करा.</div></div>
+  <div class="sec-divider">टप्पा ब : कोड पेस्ट करून सेव्ह करणे</div>
+  <div class="step-row"><div class="step-idx">4</div><div class="step-txt"><b class="st-head">Code.gs मधील जुना कोड पुसून टाका</b>Apps Script स्क्रीनच्या मधोमध <code>function myFunction() { }</code> हा मजकूर <b>Ctrl + A</b> दाबून निवडा आणि <b>Delete</b> दाबून रिकामा करा.</div></div>
+  <div class="step-row"><div class="step-idx">5</div><div class="step-txt"><b class="st-head">नवीन Code.gs पेस्ट करा</b>वरच्या <span class="kbd green">Code.gs कॉपी करा</span> बटणावर क्लिक करा आणि Apps Script च्या रिकाम्या जागेत <b>Ctrl + V</b> दाबून कोड पेस्ट करा.</div></div>
+  <div class="step-row"><div class="step-idx">6</div><div class="step-txt"><b class="st-head">प्रोजेक्ट सेव्ह करा</b>वरच्या टूलबारमधील <span class="kbd">Save project</span> आयकॉनवर क्लिक करा (किंवा <b>Ctrl + S</b> दाबा).</div></div>
+  <div class="sec-divider">टप्पा क : कोड Run करून परवानगी देणे व लिंक मिळवणे</div>
+  <div class="step-row"><div class="step-idx">7</div><div class="step-txt"><b class="st-head">Run बटण दाबा</b>वरच्या टूलबारमध्ये <span class="kbd">createAutoForm</span> निवडलेले दिसेल, त्याशेजारील <span class="kbd blue">Run</span> बटणावर क्लिक करा.</div></div>
+  <div class="step-row"><div class="step-idx">8</div><div class="step-txt"><b class="st-head">Google परवानगी मंजूर करा</b><b>Authorization required</b> बॉक्समध्ये <span class="kbd blue">Review Permissions</span> &rarr; तुमचा Gmail निवडा &rarr; डाव्या खालील <span class="kbd">Advanced</span> &rarr; <span class="kbd">Go to Untitled project (unsafe)</span> &rarr; शेवटी <span class="kbd blue">Allow</span> वर क्लिक करा.</div></div>
+  <div class="step-row"><div class="step-idx">9</div><div class="step-txt"><b class="st-head">शेअर लिंक कॉपी करा</b>5 सेकंदांत तुमच्या पहिल्या <b>Google Sheet</b> च्या टॅबवर परत या; स्क्रीनवर तयार झालेल्या <b>Google Form ची Share Link</b> दिसेल.</div></div>
+  <div class="step-row"><div class="step-idx">10</div><div class="step-txt"><b class="st-head">Google Form ला लोगो लावणे (ऐच्छिक)</b>तयार फॉर्म Google Drive मधून उघडा &rarr; वरच्या <span class="kbd">Customize Theme</span> आयकॉनवर क्लिक करा &rarr; <b>Header</b> विभागातील <span class="kbd">Choose image</span> &rarr; <b>Upload</b> मधून केंद्राचा लोगो अपलोड करा.</div></div>`;
+}
+
+function renderGuide2(){
+  document.getElementById('dynamicGuideBox').innerHTML=`<h3>Project 2 Deployment Guide: Excel शाळा यादी जोडून Web App लाईव्ह करण्याच्या पायऱ्या</h3><div class="guide-sub">खालील Step 1 ते Step 11 क्रमाने एक-एक कृती करून पूर्ण करा.</div>
+  <div class="sec-divider">टप्पा अ : शाळांची Excel फाईल Google Sheet मध्ये घेणे</div>
+  <div class="step-row"><div class="step-idx">1</div><div class="step-txt"><b class="st-head">नवीन Google Sheet उघडा</b>ब्राउझरमध्ये <span class="kbd">sheets.new</span> टाईप करून नवीन कोरी Google Sheet उघडा आणि तिला नाव द्या.</div></div>
+  <div class="step-row"><div class="step-idx">2</div><div class="step-txt"><b class="st-head">Excel फाईल इम्पोर्ट करा</b>वरच्या मेनूमधील <span class="kbd">File</span> &rarr; <span class="kbd">Import</span> &rarr; <span class="kbd">Upload</span> वर क्लिक करून शाळांची Excel निवडा व <span class="kbd green">Import data</span> दाबा.</div></div>
+  <div class="step-row"><div class="step-idx">3</div><div class="step-txt"><b class="st-head">शीटचे नाव आणि कॉलम तपासा</b>खालच्या टॅबचे नाव तंतोतंत <b>Master_Schools</b> ठेवा आणि पहिल्या ओळीत अनुक्रमे <code>Cluster</code>, <code>School_Name</code>, <code>UDISE</code> व <code>Mobile</code> असे कॉलम असल्याची खात्री करा.</div></div>
+  <div class="sec-divider">टप्पा ब : Code.gs आणि Index.html दोन्ही फाईल्स तयार करणे</div>
+  <div class="step-row"><div class="step-idx">4</div><div class="step-txt"><b class="st-head">Apps Script उघडा</b>शीटच्या वरच्या मेनूमधील <span class="kbd">Extensions</span> &rarr; <span class="kbd">Apps Script</span> वर क्लिक करा.</div></div>
+  <div class="step-row"><div class="step-idx">5</div><div class="step-txt"><b class="st-head">Code.gs पेस्ट करा</b>डाव्या बाजूच्या <b>Code.gs</b> मधील जुना कोड पुसून वर कॉपी केलेला पहिला कोड (<b>Code.gs</b>) पेस्ट करा.</div></div>
+  <div class="step-row"><div class="step-idx">6</div><div class="step-txt"><b class="st-head">नवीन Index.html फाईल बनवा</b>डाव्या पॅनेलवर <b>Files</b> समोरील <span class="kbd">+</span> चिन्हावर क्लिक करा &rarr; <span class="kbd">HTML</span> निवडा &rarr; नाव <b>Index</b> (पहिला 'I' कॅपिटल) टाईप करून Enter दाबा.</div></div>
+  <div class="step-row"><div class="step-idx">7</div><div class="step-txt"><b class="st-head">Index.html पेस्ट करून सेव्ह करा</b>नवीन <b>Index.html</b> फाईलमधील सर्व मजकूर पुसून दुसरा कोड (<b>Index.html</b>) पेस्ट करा आणि <span class="kbd">Save project</span> वर क्लिक करा.</div></div>
+  <div class="sec-divider">टप्पा क : डेटाबेस कॉलम्स आपोआप तयार करणे</div>
+  <div class="step-row"><div class="step-idx">8</div><div class="step-txt"><b class="st-head">setupDatabase फंक्शन Run करा</b>डाव्या बाजूला <b>Code.gs</b> निवडा &rarr; वरच्या टूलबारमधून <span class="kbd">setupDatabase</span> निवडून <span class="kbd blue">Run</span> दाबा.</div></div>
+  <div class="step-row"><div class="step-idx">9</div><div class="step-txt"><b class="st-head">परवानगी मंजूर करा</b><span class="kbd blue">Review Permissions</span> &rarr; Gmail &rarr; <span class="kbd">Advanced</span> &rarr; <span class="kbd">Go to ... (unsafe)</span> &rarr; <span class="kbd blue">Allow</span> वर क्लिक करा. यामुळे <code>Responses</code> शीट व सर्व कॉलम्स तयार होतील.</div></div>
+  <div class="sec-divider">टप्पा ड : Web App पब्लिश (Deploy) करून लिंक मिळवणे</div>
+  <div class="step-row"><div class="step-idx">10</div><div class="step-txt"><b class="st-head">New Deployment उघडा</b>वरच्या उजव्या कोपऱ्यातील <span class="kbd blue">Deploy</span> &rarr; <span class="kbd">New deployment</span> वर क्लिक करा.</div></div>
+  <div class="step-row"><div class="step-idx">11</div><div class="step-txt"><b class="st-head">Web App सेटिंग करून लिंक कॉपी करा</b>डाव्या सेटिंग चक्रावर क्लिक करून <span class="kbd">Web app</span> निवडा &rarr; <b>Execute as:</b> <span class="kbd">Me</span> &rarr; <b>Who has access:</b> <span class="kbd green">Anyone</span> निवडा &rarr; <span class="kbd blue">Deploy</span> दाबा आणि तयार झालेली <b>Web app URL</b> कॉपी करा.</div></div>`;
+}
+
+function renderGuide3(){
+  document.getElementById('dynamicGuideBox').innerHTML=`<h3>Project 3 Deployment Guide: Website लाईव्ह करणे आणि Google Sites वर जोडणे</h3><div class="guide-sub">खालील Step 1 ते Step 11 क्रमाने एक-एक कृती करून पूर्ण करा.</div>
+  <div class="sec-divider">टप्पा अ : Google Sheet आणि Apps Script सेटअप</div>
+  <div class="step-row"><div class="step-idx">1</div><div class="step-txt"><b class="st-head">नवीन कोरी Google Sheet उघडा</b>ब्राउझरमध्ये <span class="kbd">sheets.new</span> टाईप करून नवीन Google Sheet उघडा आणि वर डावीकडे केंद्राचे नाव द्या.</div></div>
+  <div class="step-row"><div class="step-idx">2</div><div class="step-txt"><b class="st-head">Apps Script उघडा</b>वरच्या मेनूमधील <span class="kbd">Extensions</span> &rarr; <span class="kbd">Apps Script</span> वर क्लिक करा.</div></div>
+  <div class="step-row"><div class="step-idx">3</div><div class="step-txt"><b class="st-head">Code.gs पेस्ट करा</b>डाव्या बाजूच्या <b>Code.gs</b> मधील जुना कोड काढून पहिला कोड (<b>Code.gs</b>) पेस्ट करा.</div></div>
+  <div class="step-row"><div class="step-idx">4</div><div class="step-txt"><b class="st-head">Index.html फाईल बनवून पेस्ट करा</b>डाव्या बाजूला <b>Files</b> समोरील <span class="kbd">+</span> &rarr; <span class="kbd">HTML</span> वर क्लिक करा &rarr; नाव <b>Index</b> द्या &rarr; सर्व मजकूर पुसून दुसरा कोड (<b>Index.html</b>) पेस्ट करा व <span class="kbd">Save project</span> दाबा.</div></div>
+  <div class="sec-divider">टप्पा ब : डेटाबेस व Dual Login पासवर्ड आपोआप तयार करणे</div>
+  <div class="step-row"><div class="step-idx">5</div><div class="step-txt"><b class="st-head">initializePortal फंक्शन Run करा</b>डाव्या बाजूला <b>Code.gs</b> वर क्लिक करा &rarr; वरच्या टूलबारमधून <span class="kbd">initializePortal</span> निवडून <span class="kbd blue">Run</span> दाबा.</div></div>
+  <div class="step-row"><div class="step-idx">6</div><div class="step-txt"><b class="st-head">परवानगी मंजूर करा</b><span class="kbd blue">Review Permissions</span> &rarr; Gmail &rarr; <span class="kbd">Advanced</span> &rarr; <span class="kbd">Go to ... (unsafe)</span> &rarr; <span class="kbd blue">Allow</span> वर क्लिक करा. यामुळे <code>Admin_Config</code>, <code>Schools_Data</code>, <code>Notices_GR</code> व <code>Activities</code> हे टॅब तयार होतील.</div></div>
+  <div class="sec-divider">टप्पा क : वेबसाइट पब्लिश (Deploy) करून लिंक मिळवणे</div>
+  <div class="step-row"><div class="step-idx">7</div><div class="step-txt"><b class="st-head">Web App Deploy करा</b>वरच्या उजव्या कोपऱ्यातील <span class="kbd blue">Deploy</span> &rarr; <span class="kbd">New deployment</span> &rarr; <span class="kbd">Web app</span> &rarr; <b>Who has access:</b> <span class="kbd green">Anyone</span> निवडून <span class="kbd blue">Deploy</span> दाबा.</div></div>
+  <div class="step-row"><div class="step-idx">8</div><div class="step-txt"><b class="st-head">Web App URL कॉपी करा</b>तयार झालेली <code>https://script.google.com/macros/s/.../exec</code> लिंक कॉपी करा. (इतर शाळांचे UDISE लॉगिन पासवर्ड तुम्ही <code>Admin_Config</code> शीटमध्ये सहज जोडू शकता).</div></div>
+  <div class="sec-divider">टप्पा ड : ही वेबसाइट Google Sites वर जोडून स्वच्छ पब्लिक लिंक तयार करणे</div>
+  <div class="step-row"><div class="step-idx">9</div><div class="step-txt"><b class="st-head">Google Sites उघडा</b>नवीन टॅबमध्ये <span class="kbd">sites.google.com</span> उघडा आणि <span class="kbd">+ Blank site</span> वर क्लिक करून नवीन साईट तयार करा.</div></div>
+  <div class="step-row"><div class="step-idx">10</div><div class="step-txt"><b class="st-head">वेबसाइट Embed करा</b>उजव्या बाजूच्या मेनूमधून <span class="kbd">Insert</span> &rarr; <span class="kbd">Embed</span> वर क्लिक करा &rarr; <b>By URL</b> मध्ये Step 8 मध्ये कॉपी केलेली <code>.../exec</code> लिंक पेस्ट करा &rarr; <span class="kbd blue">Insert</span> दाबा आणि चौकोनाचे कोपरे ओढून ती पूर्ण स्क्रीनवर (Full Width व Full Height) पसरवून सेट करा.</div></div>
+  <div class="step-row"><div class="step-idx">11</div><div class="step-txt"><b class="st-head">Google Site Publish करा</b>वरच्या उजव्या कोपऱ्यातील <span class="kbd blue">Publish</span> बटणावर क्लिक करा &rarr; तुमच्या केंद्राचे नाव टाईप करा आणि पुन्हा <span class="kbd blue">Publish</span> दाबा. आता तुम्हाला <code>sites.google.com/view/tumche-kendra</code> ही स्वच्छ लिंक शेअर करण्यासाठी तयार मिळेल.</div></div>`;
+}
+</script>
+</body>
+</html>
