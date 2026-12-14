@@ -23,9 +23,27 @@ interface Props {
   onClose: () => void;
 }
 
+const STATIC_ADMIN_CRED_KEY = 'smartcrc_sa_cred_v1';
+
+async function sha256Hex(input: string): Promise<string> {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
+  return Array.from(new Uint8Array(buf))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+function randomHex(bytes = 16): string {
+  const arr = new Uint8Array(bytes);
+  crypto.getRandomValues(arr);
+  return Array.from(arr)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
 export const SuperAdminModal: React.FC<Props> = ({ open, onClose }) => {
   const [adminToken, setAdminToken] = useState<string | null>(null);
   const [needsClaim, setNeedsClaim] = useState(false);
+  const [staticMode, setStaticMode] = useState(false);
   const [statusLoading, setStatusLoading] = useState(false);
   const [passcodeInput, setPasscodeInput] = useState('');
   const [authBusy, setAuthBusy] = useState(false);
@@ -45,12 +63,22 @@ export const SuperAdminModal: React.FC<Props> = ({ open, onClose }) => {
     setCurrentEmail(auth.currentUser?.email || null);
     setStatusLoading(true);
     fetch('/api/super-admin/status')
-      .then((r) => r.json())
+      .then(async (r) => {
+        const ct = r.headers.get('content-type') || '';
+        if (!r.ok || !ct.includes('application/json')) {
+          throw new Error('static_host');
+        }
+        return r.json();
+      })
       .then((d) => {
+        setStaticMode(false);
         setNeedsClaim(Boolean(d.needsClaim));
       })
       .catch(() => {
-        setErrMsg('सर्व्हरशी संपर्क साधता आला नाही.');
+        // Static hosting fallback (e.g., GitHub Pages where /api/* is absent)
+        setStaticMode(true);
+        const existing = localStorage.getItem(STATIC_ADMIN_CRED_KEY);
+        setNeedsClaim(!existing);
       })
       .finally(() => setStatusLoading(false));
   }, [open]);
@@ -83,11 +111,45 @@ export const SuperAdminModal: React.FC<Props> = ({ open, onClose }) => {
     setErrMsg('');
     setAuthBusy(true);
     try {
+      const trimmed = passcodeInput.trim();
+      if (staticMode) {
+        if (needsClaim) {
+          if (trimmed.length < 4 || trimmed.length > 64) {
+            setErrMsg('पासवर्ड किमान 4 अक्षरांचा असावा.');
+            return;
+          }
+          const salt = randomHex(16);
+          const hash = await sha256Hex(`${salt}:${trimmed}`);
+          localStorage.setItem(STATIC_ADMIN_CRED_KEY, JSON.stringify({ salt, hash }));
+          setAdminToken('static_verified');
+          setNeedsClaim(false);
+          setPasscodeInput('');
+          setCurrentEmail(auth.currentUser?.email || null);
+          return;
+        }
+        const raw = localStorage.getItem(STATIC_ADMIN_CRED_KEY);
+        if (!raw) {
+          setNeedsClaim(true);
+          setErrMsg('प्रथम वेळेस पासवर्ड सेट करा.');
+          return;
+        }
+        const parsed = JSON.parse(raw) as { salt: string; hash: string };
+        const candidateHash = await sha256Hex(`${parsed.salt}:${trimmed}`);
+        if (candidateHash !== parsed.hash) {
+          setErrMsg('चुकीचा Super Admin पासवर्ड!');
+          return;
+        }
+        setAdminToken('static_verified');
+        setPasscodeInput('');
+        setCurrentEmail(auth.currentUser?.email || null);
+        return;
+      }
+
       const endpoint = needsClaim ? '/api/super-admin/claim' : '/api/super-admin/verify';
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ passcode: passcodeInput }),
+        body: JSON.stringify({ passcode: trimmed }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -99,7 +161,7 @@ export const SuperAdminModal: React.FC<Props> = ({ open, onClose }) => {
       setPasscodeInput('');
       setCurrentEmail(auth.currentUser?.email || null);
     } catch {
-      setErrMsg('पासवर्ड तपासताना सर्व्हर त्रुटी आली.');
+      setErrMsg('पासवर्ड तपासताना त्रुटी आली.');
     } finally {
       setAuthBusy(false);
     }
