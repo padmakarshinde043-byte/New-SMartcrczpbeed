@@ -1,0 +1,114 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isSuperAdmin() {
+      return isAuthenticated()
+        && request.auth.token.email == 'padmakarshinde043@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isNonEmptyString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function hasValidUserKeys(data) {
+      return data.keys().hasOnly([
+        'uid',
+        'email',
+        'displayName',
+        'mobile',
+        'designation',
+        'role',
+        'masterSheetId',
+        'masterSheetTitle',
+        'setupCompleted',
+        'lastSyncedAt',
+        'lastLoginAt',
+        'createdAt',
+        'updatedAt'
+      ]);
+    }
+
+    function hasRequiredUserKeys(data) {
+      return data.keys().hasAll([
+        'uid',
+        'email',
+        'role',
+        'setupCompleted',
+        'createdAt',
+        'updatedAt'
+      ]);
+    }
+
+    function isValidUserAccountCreate(data, userId) {
+      return hasValidUserKeys(data)
+        && hasRequiredUserKeys(data)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isNonEmptyString(data.email, 3, 254)
+        && data.role == 'user'
+        && data.setupCompleted is bool
+        && isOptionalString(data, 'displayName', 120)
+        && isOptionalString(data, 'mobile', 15)
+        && isOptionalString(data, 'designation', 100)
+        && isOptionalString(data, 'masterSheetId', 128)
+        && isOptionalString(data, 'masterSheetTitle', 160)
+        && isOptionalString(data, 'lastSyncedAt', 64)
+        && isOptionalString(data, 'lastLoginAt', 64)
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    function isValidUserAccountUpdate(newData, oldData, userId) {
+      return hasValidUserKeys(newData)
+        && hasRequiredUserKeys(newData)
+        && newData.uid == oldData.uid
+        && newData.uid == userId
+        && newData.role == oldData.role
+        && newData.role == 'user'
+        && newData.createdAt == oldData.createdAt
+        && newData.updatedAt == request.time
+        && isNonEmptyString(newData.email, 3, 254)
+        && newData.setupCompleted is bool
+        && isOptionalString(newData, 'displayName', 120)
+        && isOptionalString(newData, 'mobile', 15)
+        && isOptionalString(newData, 'designation', 100)
+        && isOptionalString(newData, 'masterSheetId', 128)
+        && isOptionalString(newData, 'masterSheetTitle', 160)
+        && isOptionalString(newData, 'lastSyncedAt', 64)
+        && isOptionalString(newData, 'lastLoginAt', 64);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isSuperAdmin();
+      allow list: if isSuperAdmin();
+      allow create: if isOwner(userId) && isValidUserAccountCreate(request.resource.data, userId);
+      allow update: if isOwner(userId) && resource != null && isValidUserAccountUpdate(request.resource.data, resource.data, userId);
+      allow delete: if isOwner(userId);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

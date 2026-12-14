@@ -1,0 +1,85 @@
+/**
+ * Phase 1 Security Rules Test Specification (Reference Verification Matrix)
+ * Targets `/users/{userId}` in firestore.rules
+ */
+export const FIRESTORE_RULES_TEST_CASES = [
+  {
+    name: 'Unauthenticated user cannot read or write /users/{uid}',
+    auth: null,
+    op: 'get',
+    path: '/users/user_1',
+    expect: 'DENY',
+  },
+  {
+    name: 'Authenticated user cannot list /users collection',
+    auth: { uid: 'user_1' },
+    op: 'list',
+    path: '/users',
+    expect: 'DENY',
+  },
+  {
+    name: 'Authenticated user can read own /users/{uid} document',
+    auth: { uid: 'user_1' },
+    op: 'get',
+    path: '/users/user_1',
+    expect: 'ALLOW',
+  },
+  {
+    name: 'Authenticated user cannot read another user /users/{otherUid} document',
+    auth: { uid: 'user_1' },
+    op: 'get',
+    path: '/users/user_2',
+    expect: 'DENY',
+  },
+  {
+    name: 'Create succeeds with valid UserAccount payload and role === "user"',
+    auth: { uid: 'user_1' },
+    op: 'create',
+    path: '/users/user_1',
+    data: {
+      uid: 'user_1',
+      email: 'officer@example.com',
+      displayName: 'Officer Name',
+      designation: 'केंद्रप्रमुख',
+      role: 'user',
+      masterSheetId: '',
+      masterSheetTitle: 'SmartCRC_Master_Database',
+      setupCompleted: false,
+      lastSyncedAt: '',
+      createdAt: 'REQUEST_TIME',
+      updatedAt: 'REQUEST_TIME',
+    },
+    expect: 'ALLOW',
+  },
+  {
+    name: 'Create fails if role is escalated to "admin"',
+    auth: { uid: 'user_1' },
+    op: 'create',
+    path: '/users/user_1',
+    data: { role: 'admin' },
+    expect: 'DENY',
+  },
+  {
+    name: 'Create fails if unexpected extra field is injected',
+    auth: { uid: 'user_1' },
+    op: 'create',
+    path: '/users/user_1',
+    data: { isAdmin: true },
+    expect: 'DENY',
+  },
+  {
+    name: 'Update fails if uid, role, or createdAt are mutated',
+    auth: { uid: 'user_1' },
+    op: 'update',
+    path: '/users/user_1',
+    data: { uid: 'user_2' },
+    expect: 'DENY',
+  },
+  {
+    name: 'Owner can delete own /users/{uid} document',
+    auth: { uid: 'user_1' },
+    op: 'delete',
+    path: '/users/user_1',
+    expect: 'ALLOW',
+  },
+];
